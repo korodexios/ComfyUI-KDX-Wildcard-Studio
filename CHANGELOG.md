@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.16 - 2026-12-01
+
+### Changed
+- Environment variables are read in one place (`kdx_console/env.py`).
+- The Comfy Registry package no longer contains tests and docs (`.comfyignore`).
+
 ## 0.7.15 - 2026-12-01
 
 ### Fixed

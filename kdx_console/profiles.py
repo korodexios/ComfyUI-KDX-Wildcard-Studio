@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 
+from .env import read_env
 from .engine import ConsoleError
 
 EXTENSIONS = (".md", ".txt")
@@ -28,7 +29,7 @@ def _user_base() -> str:
 
 
 def legacy_path() -> str:
-    env = os.environ.get("KDX_LLM_PROMPTS_FILE", "").strip()
+    env = read_env("KDX_LLM_PROMPTS_FILE")
     if env:
         return os.path.expanduser(env)
     base = _user_base()
@@ -36,10 +37,10 @@ def legacy_path() -> str:
 
 
 def prompts_dir() -> str:
-    env = os.environ.get("KDX_LLM_PROMPTS_DIR", "").strip()
+    env = read_env("KDX_LLM_PROMPTS_DIR")
     if env:
         return os.path.expanduser(env)
-    if os.environ.get("KDX_LLM_PROMPTS_FILE", "").strip():
+    if read_env("KDX_LLM_PROMPTS_FILE"):
         return os.path.splitext(legacy_path())[0]
     base = _user_base()
     return os.path.join(base, "system_prompts") if base else ""

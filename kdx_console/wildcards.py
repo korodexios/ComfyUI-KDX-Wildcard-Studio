@@ -21,6 +21,7 @@ import re
 import shutil
 from typing import Callable
 
+from .env import read_env
 from .engine import TEMPLATE_PREFIX, ConsoleError
 from .wildcard_engine import CachedLibrary, Library
 
@@ -122,7 +123,7 @@ def resolve_dirs(configured=None) -> tuple[list[str], str]:
             configured = None
     if configured:
         return [os.path.expanduser(str(d)) for d in configured], "config"
-    env = os.environ.get(ENV_DIRS, "").strip()
+    env = read_env(ENV_DIRS)
     if env:
         return [d for d in env.split(os.pathsep) if d.strip()], "env"
     return automatic_dirs(), "auto"

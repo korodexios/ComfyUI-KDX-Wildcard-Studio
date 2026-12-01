@@ -19,6 +19,7 @@ import time
 from dataclasses import dataclass
 from typing import Callable
 
+from .env import read_env
 from . import engine
 from . import overrides as ov_mod
 from . import scope as scope_mod
@@ -76,7 +77,7 @@ def _inside(path: str, folder: str) -> bool:
 
 
 def default_root() -> str:
-    env = os.environ.get(ENV_DIR, "").strip()
+    env = read_env(ENV_DIR)
     if env:
         return os.path.expanduser(env)
     try:
