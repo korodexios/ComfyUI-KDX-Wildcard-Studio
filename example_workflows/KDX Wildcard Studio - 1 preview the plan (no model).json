@@ -9,7 +9,7 @@
       "type": "MarkdownNote",
       "pos": [
         0,
-        0
+        -360
       ],
       "size": [
         520,
@@ -232,7 +232,7 @@
       "type": "PreviewAny",
       "pos": [
         420,
-        420
+        480
       ],
       "size": [
         420,
@@ -275,7 +275,7 @@
       "type": "PreviewAny",
       "pos": [
         420,
-        540
+        660
       ],
       "size": [
         420,
@@ -318,7 +318,7 @@
       "type": "PreviewAny",
       "pos": [
         420,
-        660
+        840
       ],
       "size": [
         420,
