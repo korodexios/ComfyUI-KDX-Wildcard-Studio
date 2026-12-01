@@ -8,7 +8,7 @@ syntax those files use. Same text + same seed = same prompt.
 
 **Recommended:** `<ComfyUI>/user/kdx_wildcard_studio/wildcards/`, next to `config.json` and `state.json`. ComfyUI's
 user folder is the place for user data on every system (Windows, Linux, portable), it survives updates of
-the node pack, and backing up `user/kdx_wildcard_studio/` saves the whole setup (see README › *Your data and backups*).
+the node pack, and backing up `user/kdx_wildcard_studio/` saves the whole setup (see [Your data and backups](19-data-and-backups.md)).
 
 The first of these that is set wins:
 
@@ -35,7 +35,9 @@ On Windows use a directory junction (no admin rights needed):
 
 **First start:** when none of these folders has any `.txt` file, KDX Wildcard Studio copies its example library
 (`starter_wildcards/` in the node pack) to `user/kdx_wildcard_studio/wildcards/` and imports its templates. An
-existing library is never touched.
+existing library is never touched. The example library holds 16 safe-for-work templates in three categories (people:
+portrait, street, everyday, outdoor and work, each for a woman and a man; places: landscape, architecture; things:
+still life, food, animal, vehicle) and the pools they use.
 
 If a key exists in more than one folder, the first folder wins. Files are re-read automatically when one is
 added, removed or changed — no refresh button. Templates are the files under `templates/`.
