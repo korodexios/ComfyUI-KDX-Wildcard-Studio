@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.17 - 2026-12-03
+
+### Removed
+- **The node pack no longer reads environment variables.** `KDX_WILDCARD_STUDIO_DIR`, `KDX_CONSOLE_WILDCARD_DIRS`,
+  `KDX_LLM_PROMPTS_DIR` and `KDX_LLM_PROMPTS_FILE` are ignored. The data folder is `user/kdx_wildcard_studio/`,
+  system prompts are read from `user/kdx_llm/`, and other wildcard folders are set in **Panel › Wildcards › Folders…**.
+  If you used one of these variables, move the files to those folders or set the folders in the panel.
+
 ## 0.7.16 - 2026-12-01
 
 ### Changed

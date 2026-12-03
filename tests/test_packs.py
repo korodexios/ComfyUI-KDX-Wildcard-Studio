@@ -414,7 +414,6 @@ def test_install_refuses_a_link_target(wc, tmp_path):
 
 @pytest.fixture
 def env(wc, tmp_path, monkeypatch):
-    monkeypatch.delenv(wildcards.ENV_DIRS, raising=False)
     monkeypatch.setattr(wildcards, "_dirs_provider", lambda: [str(wc)])
     monkeypatch.setattr(packs, "SAMPLES", 20)
     store = Store(str(tmp_path / "kdx_console"))

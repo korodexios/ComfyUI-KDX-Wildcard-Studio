@@ -3,10 +3,9 @@
 No other custom node is imported or called. The wildcard *files* are read from folders:
 
 1. ``wildcard_dirs`` in config.json (set in the panel or via REST), else
-2. the environment variable ``KDX_CONSOLE_WILDCARD_DIRS`` (paths separated by ``os.pathsep``), else
-3. ``<ComfyUI user dir>/kdx_wildcard_studio/wildcards`` when it holds at least one ``.txt`` file — the
+2. ``<ComfyUI user dir>/kdx_wildcard_studio/wildcards`` when it holds at least one ``.txt`` file — the
    recommended place: it sits next to config.json/state.json and is backed up with the user folder, else
-4. the folders that exist among: ``<custom_nodes>/comfyui-impact-pack/custom_wildcards``,
+3. the folders that exist among: ``<custom_nodes>/comfyui-impact-pack/custom_wildcards``,
    ``<custom_nodes>/comfyui-impact-pack/wildcards`` and ``<ComfyUI>/wildcards``. Only the files
    are read there; the pack itself does not have to be installed or loaded.
 
@@ -21,13 +20,11 @@ import re
 import shutil
 from typing import Callable
 
-from .env import read_env
 from .engine import TEMPLATE_PREFIX, ConsoleError
 from .wildcard_engine import CachedLibrary, Library
 
 log = logging.getLogger("KDX-Wildcard-Studio")
 
-ENV_DIRS = "KDX_CONSOLE_WILDCARD_DIRS"
 #: Template names that are never listed, imported or offered (NSFW content is out of scope).
 EXCLUDED_PREFIXES = ("nsfw", "akt", "sheer")
 
@@ -114,7 +111,7 @@ def automatic_dirs() -> list[str]:
 
 
 def resolve_dirs(configured=None) -> tuple[list[str], str]:
-    """``(folders, source)``; source is ``config``, ``env`` or ``auto``."""
+    """``(folders, source)``; source is ``config`` or ``auto``."""
     if configured is None and _dirs_provider is not None:
         try:
             configured = _dirs_provider()
@@ -123,9 +120,6 @@ def resolve_dirs(configured=None) -> tuple[list[str], str]:
             configured = None
     if configured:
         return [os.path.expanduser(str(d)) for d in configured], "config"
-    env = read_env(ENV_DIRS)
-    if env:
-        return [d for d in env.split(os.pathsep) if d.strip()], "env"
     return automatic_dirs(), "auto"
 
 

@@ -21,7 +21,7 @@ def store(tmp_path, monkeypatch):
     monkeypatch.setattr(wildcards, "expand", fake_expand)
     prompts = tmp_path / "system_prompts.json"
     prompts.write_text(json.dumps({"version": 1, "prompts": {"sp_a": {"prompt": "SYS A"}}}), encoding="utf-8")
-    monkeypatch.setenv("KDX_LLM_PROMPTS_FILE", str(prompts))
+    monkeypatch.setattr(profiles, "_user_base", lambda: str(tmp_path))
     return s
 
 
@@ -270,8 +270,7 @@ def test_profiles_from_prompt_files(tmp_path, monkeypatch):
     legacy = tmp_path / "kdx_llm" / "system_prompts.json"
     legacy.write_text(json.dumps({"prompts": {"writer": {"prompt": "OLD"}, "only_json": {"prompt": "J"}}}),
                       encoding="utf-8")
-    monkeypatch.setenv("KDX_LLM_PROMPTS_DIR", str(folder))
-    monkeypatch.setenv("KDX_LLM_PROMPTS_FILE", str(legacy))
+    monkeypatch.setattr(profiles, "_user_base", lambda: str(tmp_path / "kdx_llm"))
     assert profiles.names() == ["only_json", "plain", "writer"]
     assert profiles.resolve("writer") == wild  # the file wins over the old JSON
     assert profiles.resolve("only_json") == "J"

@@ -3,9 +3,9 @@
 // Everything shown comes from the server snapshot; every change goes back over REST and
 // the server's event repaints all open views. No timers, no polling.
 import { action, call, consoleNodes, editConfig, getScope, getSnap, newChannel, previewPrompt, setPick, setScope, subscribe,
-  toast } from "./client.mjs?v=0.7.16";
-import { askConfirm, askText } from "./dialog.mjs?v=0.7.16";
-import { ensureTheme } from "./theme.mjs?v=0.7.16";
+  toast } from "./client.mjs?v=0.7.17";
+import { askConfirm, askText } from "./dialog.mjs?v=0.7.17";
+import { ensureTheme } from "./theme.mjs?v=0.7.17";
 
 const MODES = [["sequential", "Sequential"], ["manual", "Manual"], ["pin", "Pin"]];
 const ON_END = [["next", "next category"], ["loop", "loop category"], ["stop", "stop"]];
@@ -202,7 +202,7 @@ function previewCard(s, view) {
 function wildcardsCard(s) {
   const w = s.wildcards || {};
   if (w.error) return `<div class="kdx-card"><b>Wildcards</b><div class="kdx-err">${esc(w.error)}</div></div>`;
-  const src = { config: "set here", env: "from KDX_CONSOLE_WILDCARD_DIRS", auto: "automatic" }[w.source] || "";
+  const src = { config: "set here", auto: "automatic" }[w.source] || "";
   const dirs = (w.dirs || []).map((d) => `<li>${esc(d)}${(w.missing_dirs || []).includes(d)
     ? ' <span class="kdx-warn">(not found)</span>' : ""}</li>`).join("") || "<li class='kdx-muted'>none</li>";
   const missing = (w.last_missing || []).length
@@ -272,9 +272,9 @@ export function mountPanel(el) {
     const ti = Number(b.dataset.ti);
     const cfg = getSnap()?.config;
     if (!cfg) return;
-    if (act === "gallery") { import("./gallery.mjs?v=0.7.16").then((m) => m.openGallery()); return; }
-    if (act === "builder") { import("./builder.mjs?v=0.7.16").then((m) => m.openBuilder()); return; }
-    if (act === "packs") { import("./packs.mjs?v=0.7.16").then((m) => m.openPacks()); return; }
+    if (act === "gallery") { import("./gallery.mjs?v=0.7.17").then((m) => m.openGallery()); return; }
+    if (act === "builder") { import("./builder.mjs?v=0.7.17").then((m) => m.openBuilder()); return; }
+    if (act === "packs") { import("./packs.mjs?v=0.7.17").then((m) => m.openPacks()); return; }
     if (act === "fold") {
       const k = b.dataset.key;
       if (folded.has(k)) folded.delete(k); else folded.add(k);

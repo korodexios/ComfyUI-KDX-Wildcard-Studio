@@ -19,7 +19,6 @@ import time
 from dataclasses import dataclass
 from typing import Callable
 
-from .env import read_env
 from . import engine
 from . import overrides as ov_mod
 from . import scope as scope_mod
@@ -36,7 +35,6 @@ Listener = Callable[[str, dict], None]  # (event kind, payload)
 
 DATA_DIR = "kdx_wildcard_studio"  # <ComfyUI user dir>/kdx_wildcard_studio
 OLD_DATA_DIR = "kdx_console"  # the folder's name before 0.7.13; moved once, see migrate_root
-ENV_DIR = "KDX_WILDCARD_STUDIO_DIR"
 
 
 def migrate_root(user_dir: str) -> str:
@@ -77,9 +75,6 @@ def _inside(path: str, folder: str) -> bool:
 
 
 def default_root() -> str:
-    env = read_env(ENV_DIR)
-    if env:
-        return os.path.expanduser(env)
     try:
         import folder_paths  # type: ignore
 

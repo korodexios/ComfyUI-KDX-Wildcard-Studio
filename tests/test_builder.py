@@ -306,7 +306,6 @@ def env(tmp_path, monkeypatch):
     (wc / "templates").mkdir()
     (wc / "templates" / "old_hand.txt").write_text("{__core/light_sky__}, by hand\n", encoding="utf-8")
     (wc / "templates" / "akt_hidden.txt").write_text("{__core/mood__}\n", encoding="utf-8")
-    monkeypatch.delenv(wildcards.ENV_DIRS, raising=False)
     monkeypatch.setattr(wildcards, "_dirs_provider", lambda: [str(wc)])
     store = Store(str(tmp_path / "kdx_console"))
     store.save_config({"categories": [{"key": "mine", "name": "Mine", "templates": []}], "ignored": ["fresh_woman"]})

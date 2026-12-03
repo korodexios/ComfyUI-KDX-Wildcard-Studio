@@ -14,7 +14,6 @@ from kdx_console.wildcard_engine import Library
 @pytest.fixture
 def fresh(tmp_path, monkeypatch):
     store = Store(root=str(tmp_path / "kdx_console"))
-    monkeypatch.delenv(wildcards.ENV_DIRS, raising=False)
     monkeypatch.setattr(wildcards, "_dirs_provider", lambda: store.load_config().get("wildcard_dirs") or [])
     monkeypatch.setattr(wildcards, "_user_root_provider", lambda: store.root)
     monkeypatch.setattr(wildcards, "automatic_dirs", _only_user(wildcards.automatic_dirs, store))

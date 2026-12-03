@@ -35,7 +35,6 @@ def lib_dir(tmp_path, monkeypatch):
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding="utf-8")
-    monkeypatch.delenv(wildcards.ENV_DIRS, raising=False)
     monkeypatch.setattr(wildcards, "_dirs_provider", lambda: [str(root)])
     return root
 

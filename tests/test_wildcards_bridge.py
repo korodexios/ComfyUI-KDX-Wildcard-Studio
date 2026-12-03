@@ -22,7 +22,6 @@ def lib_dir(tmp_path, monkeypatch):
     write(tmp_path, "templates/art/cubism.txt", "cubist __person/age__ figure\n")
     write(tmp_path, "templates/nsfw_x.txt", "excluded\n")
     write(tmp_path, "person/age.txt", "30s\n40s\n")
-    monkeypatch.delenv(wildcards.ENV_DIRS, raising=False)
     monkeypatch.setattr(wildcards, "_dirs_provider", lambda: [str(tmp_path)])
     return tmp_path
 
@@ -46,17 +45,13 @@ def test_list_templates_filters_and_nests(lib_dir):
 
 def test_source_priority(tmp_path, monkeypatch):
     monkeypatch.setattr(wildcards, "_dirs_provider", lambda: [])
-    monkeypatch.setenv(wildcards.ENV_DIRS, os.pathsep.join([str(tmp_path / "a"), str(tmp_path / "b")]))
-    assert wildcards.resolve_dirs() == ([str(tmp_path / "a"), str(tmp_path / "b")], "env")
     assert wildcards.resolve_dirs(["/x"]) == (["/x"], "config")
-    monkeypatch.delenv(wildcards.ENV_DIRS)
     dirs, src = wildcards.resolve_dirs()
     assert src == "auto" and all(os.path.isdir(d) for d in dirs)
 
 
 def test_user_folder_wins_automatic_when_it_has_files(tmp_path, monkeypatch):
     monkeypatch.setattr(wildcards, "_dirs_provider", lambda: [])
-    monkeypatch.delenv(wildcards.ENV_DIRS, raising=False)
     monkeypatch.setattr(wildcards, "_user_root_provider", lambda: str(tmp_path / "kdx_console"))
     user = tmp_path / "kdx_console" / "wildcards"
     os.makedirs(user)
@@ -73,7 +68,6 @@ def test_broken_provider_falls_back(monkeypatch):
     def boom():
         raise RuntimeError("config gone")
     monkeypatch.setattr(wildcards, "_dirs_provider", boom)
-    monkeypatch.delenv(wildcards.ENV_DIRS, raising=False)
     assert wildcards.resolve_dirs()[1] == "auto"
 
 

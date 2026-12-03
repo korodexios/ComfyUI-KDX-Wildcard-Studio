@@ -14,9 +14,8 @@ The first of these that is set wins:
 
 1. **Panel › Wildcards › Folders…** (saved as `wildcard_dirs` in `config.json`). Several folders are
    separated by `;`. Empty = automatic.
-2. Environment variable `KDX_CONSOLE_WILDCARD_DIRS` (folders separated by `:` on Linux, `;` on Windows).
-3. Automatic: `user/kdx_wildcard_studio/wildcards/` as soon as it holds a `.txt` file.
-4. Automatic fallback: the folders that exist among `custom_nodes/comfyui-impact-pack/custom_wildcards`,
+2. Automatic: `user/kdx_wildcard_studio/wildcards/` as soon as it holds a `.txt` file.
+3. Automatic fallback: the folders that exist among `custom_nodes/comfyui-impact-pack/custom_wildcards`,
    `custom_nodes/comfyui-impact-pack/wildcards` and `ComfyUI/wildcards`. Only the files are read there.
 
 ### Sharing the library with Impact Pack nodes

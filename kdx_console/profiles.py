@@ -1,10 +1,10 @@
 """Read-only access to KDX-LLM system prompts (no import of KDX-LLM).
 
 KDX-LLM 0.10+ keeps one text file per prompt in ``<ComfyUI user dir>/kdx_llm/system_prompts/``
-(``<name>.md`` or ``<name>.txt``; ``$KDX_LLM_PROMPTS_DIR`` overrides the folder). The file holds the
+(``<name>.md`` or ``<name>.txt``). The file holds the
 prompt text as written; the file name is the profile name.
 
-Older KDX-LLM versions used one ``system_prompts.json`` (``$KDX_LLM_PROMPTS_FILE``); it is still read
+Older KDX-LLM versions used one ``system_prompts.json``; it is still read
 for names that have no file yet, so nothing breaks before KDX-LLM migrates it.
 """
 
@@ -13,7 +13,6 @@ from __future__ import annotations
 import json
 import os
 
-from .env import read_env
 from .engine import ConsoleError
 
 EXTENSIONS = (".md", ".txt")
@@ -29,19 +28,11 @@ def _user_base() -> str:
 
 
 def legacy_path() -> str:
-    env = read_env("KDX_LLM_PROMPTS_FILE")
-    if env:
-        return os.path.expanduser(env)
     base = _user_base()
     return os.path.join(base, "system_prompts.json") if base else ""
 
 
 def prompts_dir() -> str:
-    env = read_env("KDX_LLM_PROMPTS_DIR")
-    if env:
-        return os.path.expanduser(env)
-    if read_env("KDX_LLM_PROMPTS_FILE"):
-        return os.path.splitext(legacy_path())[0]
     base = _user_base()
     return os.path.join(base, "system_prompts") if base else ""
 

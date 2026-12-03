@@ -85,7 +85,7 @@ Stored in ComfyUI's user directory (`folder_paths.get_user_directory()`), folder
   [07-wildcards.md](07-wildcards.md). Used automatically as soon as it holds a `.txt` file.
 
 Writes are atomic and locked. A damaged file is copied to `<name>.bak` and replaced by defaults, and the panel
-shows a warning. `KDX_WILDCARD_STUDIO_DIR` overrides the folder.
+shows a warning.
 
 ```json
 {
