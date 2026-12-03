@@ -5,7 +5,7 @@
  "nodes": [
   {
    "id": 1,
-   "type": "KDX_Console",
+   "type": "KDX_Wildcard_Studio",
    "pos": [
     0,
     60
@@ -151,7 +151,7 @@
      "group_restricted": 0,
      "color_restricted": 0
     },
-    "Node name for S&R": "KDX_Console"
+    "Node name for S&R": "KDX_Wildcard_Studio"
    },
    "widgets_values": [
     "",
@@ -233,7 +233,7 @@
   },
   {
    "id": 3,
-   "type": "KDX_Console_Filename",
+   "type": "KDX_Wildcard_Studio_Filename",
    "pos": [
     0,
     670
@@ -293,7 +293,7 @@
      "group_restricted": 0,
      "color_restricted": 0
     },
-    "Node name for S&R": "KDX_Console_Filename"
+    "Node name for S&R": "KDX_Wildcard_Studio_Filename"
    },
    "widgets_values": [
     "%template%_%date:yyyyMMdd_hhmmss%"

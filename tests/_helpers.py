@@ -1,4 +1,4 @@
-"""Shared test setup: make the ``kdx_console`` package importable."""
+"""Shared test setup: make the ``kdx_wildcard_studio`` package importable."""
 
 import os
 import sys

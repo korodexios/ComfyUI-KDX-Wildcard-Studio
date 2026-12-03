@@ -5,7 +5,7 @@
 // The caller describes an item; the lightbox knows nothing about where items come from.
 //
 //   const lb = openLightbox({
-//     prefix: "kdx-",                         // CSS class prefix of the pack (kdx- Console, kdxs- Sweep)
+//     prefix: "kdx-",                         // CSS class prefix of the pack (kdx- Wildcard Studio, kdxs- Sweep)
 //     accent: "#6f8dff",                      // KDX blue (dark theme)
 //     light: "kdx-light",                     // class on <html> that the pack sets for a light theme
 //     items, index,

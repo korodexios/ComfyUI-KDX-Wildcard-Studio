@@ -1,6 +1,6 @@
 # REST API and events
 
-All routes are under `/kdx_console/`. Replies are JSON with `"ok": true|false`; errors carry `"error"` and HTTP 400.
+All routes are under `/kdx_wildcard_studio/`. Replies are JSON with `"ok": true|false`; errors carry `"error"` and HTTP 400.
 
 | Method | Route | Body / query | Result |
 |---|---|---|---|
@@ -42,7 +42,7 @@ preview; `config` is always the shared one.
 Example:
 
 ```bash
-curl -X POST http://127.0.0.1:8188/kdx_console/select \
+curl -X POST http://127.0.0.1:8188/kdx_wildcard_studio/select \
      -H "Content-Type: application/json" -d '{"category":"art","template":"cubism"}'
 ```
 
@@ -65,8 +65,8 @@ keeps a piece exactly as written (a brace without its partner).
 
 Sent with ComfyUI's websocket (`PromptServer.send_sync`):
 
-- `kdx_console.state` — the full snapshot (same shape as `GET state`) after any change
-- `kdx_console.run` — `{"used": {...}}` after each successful run
-- `kdx_console.finished` — `{"message": ...}` when a queued run was skipped because its category is finished (`on_end = stop`)
+- `kdx_wildcard_studio.state` — the full snapshot (same shape as `GET state`) after any change
+- `kdx_wildcard_studio.run` — `{"used": {...}}` after each successful run
+- `kdx_wildcard_studio.finished` — `{"message": ...}` when a queued run was skipped because its category is finished (`on_end = stop`)
 
 The panel listens to these and never polls; it fetches once when it opens and after a reconnect.

@@ -6,9 +6,9 @@ import os
 import _helpers  # noqa: F401
 import pytest
 
-from kdx_console import api, builder, wildcards
-from kdx_console.store import Store
-from kdx_console.wildcard_engine import Library
+from kdx_wildcard_studio import api, builder, wildcards
+from kdx_wildcard_studio.store import Store
+from kdx_wildcard_studio.wildcard_engine import Library
 
 POOLS = {
     "core/medium_amateur": "a phone snapshot", "core/medium_pro": "an editorial photograph",
@@ -307,7 +307,7 @@ def env(tmp_path, monkeypatch):
     (wc / "templates" / "old_hand.txt").write_text("{__core/light_sky__}, by hand\n", encoding="utf-8")
     (wc / "templates" / "akt_hidden.txt").write_text("{__core/mood__}\n", encoding="utf-8")
     monkeypatch.setattr(wildcards, "_dirs_provider", lambda: [str(wc)])
-    store = Store(str(tmp_path / "kdx_console"))
+    store = Store(str(tmp_path / "kdx_wildcard_studio"))
     store.save_config({"categories": [{"key": "mine", "name": "Mine", "templates": []}], "ignored": ["fresh_woman"]})
     return store, wc
 

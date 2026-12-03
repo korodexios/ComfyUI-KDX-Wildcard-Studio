@@ -3,17 +3,13 @@
 KDX-LLM 0.10+ keeps one text file per prompt in ``<ComfyUI user dir>/kdx_llm/system_prompts/``
 (``<name>.md`` or ``<name>.txt``). The file holds the
 prompt text as written; the file name is the profile name.
-
-Older KDX-LLM versions used one ``system_prompts.json``; it is still read
-for names that have no file yet, so nothing breaks before KDX-LLM migrates it.
 """
 
 from __future__ import annotations
 
-import json
 import os
 
-from .engine import ConsoleError
+from .engine import StudioError
 
 EXTENSIONS = (".md", ".txt")
 
@@ -25,11 +21,6 @@ def _user_base() -> str:
         return os.path.join(folder_paths.get_user_directory(), "kdx_llm")
     except Exception:
         return ""
-
-
-def legacy_path() -> str:
-    base = _user_base()
-    return os.path.join(base, "system_prompts.json") if base else ""
 
 
 def prompts_dir() -> str:
@@ -53,26 +44,12 @@ def _files(folder: str) -> dict[str, str]:
     return found
 
 
-def _legacy(path: str) -> dict:
-    if not path:
-        return {}
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-    except (OSError, ValueError):
-        return {}
-    prompts = data.get("prompts", data) if isinstance(data, dict) else {}
-    return prompts if isinstance(prompts, dict) else {}
+def names(folder: str | None = None) -> list[str]:
+    return sorted(_files(prompts_dir() if folder is None else folder))
 
 
-def names(folder: str | None = None, legacy: str | None = None) -> list[str]:
-    folder = prompts_dir() if folder is None else folder
-    legacy = legacy_path() if legacy is None else legacy
-    return sorted(set(_files(folder)) | set(_legacy(legacy)))
-
-
-def resolve(name: str, folder: str | None = None, legacy: str | None = None) -> str:
-    """Prompt text of profile ``name``; empty name -> ''. Unknown name -> ConsoleError."""
+def resolve(name: str, folder: str | None = None) -> str:
+    """Prompt text of profile ``name``; empty name -> ''. Unknown name -> StudioError."""
     name = (name or "").strip()
     if not name:
         return ""
@@ -81,11 +58,6 @@ def resolve(name: str, folder: str | None = None, legacy: str | None = None) -> 
     if path:
         with open(path, "r", encoding="utf-8-sig", errors="replace", newline="") as f:
             return f.read()
-    value = _legacy(legacy_path() if legacy is None else legacy).get(name)
-    if isinstance(value, dict):
-        return str(value.get("prompt") or "")
-    if isinstance(value, str):
-        return value
-    raise ConsoleError(
+    raise StudioError(
         f"KDX Wildcard Studio: system prompt '{name}' was not found (KDX-LLM folder {folder or 'kdx_llm/system_prompts'}). "
         "Pick another one in the panel or turn LLM off.")

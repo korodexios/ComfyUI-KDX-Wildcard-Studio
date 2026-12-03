@@ -5,10 +5,10 @@
 // take bubbles too. The palette on the left offers pools, ready sentences and shapes; drag them in or click ＋.
 // The server owns the syntax: it turns a line into bubbles, writes bubbles back as a line, checks and expands it.
 // No external libraries; no polling (the preview is asked for after a change, debounced).
-import { ensureTheme } from "./theme.mjs?v=0.7.17";
-import { call, getSnap, refresh, toast } from "./client.mjs?v=0.7.17";
-import { askConfirm, askText } from "./dialog.mjs?v=0.7.17";
-import { restoreText, useTextOnNode } from "./nodewrite.mjs?v=0.7.17";
+import { ensureTheme } from "./theme.mjs?v=0.7.18";
+import { call, getSnap, refresh, toast } from "./client.mjs?v=0.7.18";
+import { askConfirm, askText } from "./dialog.mjs?v=0.7.18";
+import { restoreText, useTextOnNode } from "./nodewrite.mjs?v=0.7.18";
 
 let win = null;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -80,7 +80,7 @@ export async function openBuilder(opts = {}) {
   el.innerHTML = `<div class="kdx-gal-head"><span class="kdx-gal-title">🧱 Template builder</span><span class="kdx-muted">Loading…</span>
     <span class="kdx-sp"></span><button class="kdx-btn" data-b="close" title="Close (Esc)">✕</button></div>`;
   document.body.appendChild(el);
-  const cat = await call("GET", "/kdx_console/builder");
+  const cat = await call("GET", "/kdx_wildcard_studio/builder");
   if (!cat.ok) el.querySelector(".kdx-muted").textContent = cat.error || "could not load";
   const v = {
     name: "", nodes: cat.ok ? clone(cat.starters.woman) : [], loaded: "", dirty: false, category: "", sel: null,
@@ -306,14 +306,14 @@ export async function openBuilder(opts = {}) {
   function schedule(delay = 300) { clearTimeout(timer); timer = setTimeout(runPreview, delay); }
   async function runPreview() {
     const my = ++ticket;
-    const r = await call("POST", "/kdx_console/builder/preview", { nodes: v.nodes, name: v.name, count: 3, seed: v.seed });
+    const r = await call("POST", "/kdx_wildcard_studio/builder/preview", { nodes: v.nodes, name: v.name, count: 3, seed: v.seed });
     if (my !== ticket || !win) return;
     v.preview = r.ok ? r : { error: r.error || "could not compose" };
     paintPreview();
   }
   async function showPool(name) {
     if (v.pool?.key === name) return;
-    const r = await call("GET", `/kdx_console/builder/pool?key=${encodeURIComponent(name)}`);
+    const r = await call("GET", `/kdx_wildcard_studio/builder/pool?key=${encodeURIComponent(name)}`);
     if (!r.ok) { v.pool = null; paintSide(); return; }
     v.pool = r.pool;
     paintSide();
@@ -451,14 +451,14 @@ export async function openBuilder(opts = {}) {
 
   // ------------------------------------------------------------------ pool editor (phase 2)
   async function editPool(key, dir = "") {
-    const m = await import("./pooledit.mjs?v=0.7.17");
+    const m = await import("./pooledit.mjs?v=0.7.18");
     const folders = [...new Set(cat.pools.map((p) => dirOf(p.key)))].filter((d) => !d.startsWith("packs/") && d !== "(top)").sort();
     const folder = dir || (v.pool && !key ? dirOf(v.pool.key) : ""); // the folder it was opened from, else none
     m.openPoolEditor({ key, folder, folders, onSaved: (saved) => reloadPalette(saved) });
   }
   /** After a pool was saved or retired: fresh pool list, values and preview. */
   async function reloadPalette(key) {
-    const fresh = await call("GET", "/kdx_console/builder");
+    const fresh = await call("GET", "/kdx_wildcard_studio/builder");
     if (fresh.ok) Object.assign(cat, { pools: fresh.pools, templates: fresh.templates });
     if (key) { v.openDirs.add(dirOf(key)); v.pool = null; await showPool(key); }
     else if (v.pool && !cat.pools.some((p) => p.key === v.pool.key)) v.pool = null;
@@ -476,7 +476,7 @@ export async function openBuilder(opts = {}) {
   }
   async function openTemplate(name) {
     if (!(await discardOk())) { paintHead(); return; }
-    const r = await call("GET", `/kdx_console/builder/template?name=${encodeURIComponent(name)}`);
+    const r = await call("GET", `/kdx_wildcard_studio/builder/template?name=${encodeURIComponent(name)}`);
     if (!r.ok) { toast(r.error); paintHead(); return; }
     v.category = (r.categories || [])[0] || ""; // Save as keeps the copy in the original's category
     load(r.nodes, r.name, r.note);
@@ -532,11 +532,11 @@ export async function openBuilder(opts = {}) {
     if (warns.length && !(await askConfirm({ title: `Save with ${warns.length} warning${warns.length === 1 ? "" : "s"}?`,
       text: warns.map((w) => `• ${w.msg}`).join("\n"), okLabel: "Save anyway" }))) return;
     const req = { name, category: v.category, nodes: v.nodes };
-    let r = await call("POST", "/kdx_console/builder/save", req);
+    let r = await call("POST", "/kdx_wildcard_studio/builder/save", req);
     if (!r.ok && r.exists) {
       const what = asNew ? "A template with this name exists already." : "The file exists.";
       if (!(await askConfirm({ title: `Replace templates/${name}.txt?`, text: `${what} The old version is kept as templates/${name}.txt.bak.`, okLabel: "Replace", danger: true }))) { paintHead(); return; }
-      r = await call("POST", "/kdx_console/builder/save", { ...req, overwrite: true });
+      r = await call("POST", "/kdx_wildcard_studio/builder/save", { ...req, overwrite: true });
     }
     if (!r.ok) { toast(r.error); return; }
     v.dirty = false;
@@ -574,7 +574,7 @@ export async function openBuilder(opts = {}) {
     if (act === "textview") { v.textView = !v.textView; paintCanvas(); el.querySelector(".kdx-bb-ta")?.focus(); return; }
     if (act === "apply") {
       const text = el.querySelector(".kdx-bb-ta")?.value || "";
-      const r = await call("POST", "/kdx_console/builder/parse", { text });
+      const r = await call("POST", "/kdx_wildcard_studio/builder/parse", { text });
       if (!r.ok) { toast(r.error); return; }
       snap();
       v.nodes = r.nodes; v.textView = false; v.sel = null;
@@ -585,7 +585,7 @@ export async function openBuilder(opts = {}) {
     if (act === "keep") {
       const s = v.preview?.samples?.[Number(b.dataset.i)];
       if (!s || !v.preview?.text) return;
-      const { openKeep } = await import("./keep.mjs?v=0.7.17");
+      const { openKeep } = await import("./keep.mjs?v=0.7.18");
       openKeep({ text: v.preview.text, seed: s.seed, expected: s.text, from: "builder", name: v.name || v.loaded, category: v.category });
       return;
     }
@@ -708,7 +708,7 @@ export async function openBuilder(opts = {}) {
     el.style.zIndex = "9750"; // above the Gallery and its viewer it came from, below Keep parts and dialogs
     document.body.appendChild(el);
     if (!(await discardOk())) return;
-    const r = await call("POST", "/kdx_console/builder/parse", { text });
+    const r = await call("POST", "/kdx_wildcard_studio/builder/parse", { text });
     if (!r.ok) { toast(r.error); return; }
     load(r.nodes, "", "From Keep parts: kept parts are plain text, the rest are still pools and groups.");
     v.name = name;

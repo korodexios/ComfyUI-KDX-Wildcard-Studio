@@ -20,7 +20,7 @@ import re
 import shutil
 from typing import Callable
 
-from .engine import TEMPLATE_PREFIX, ConsoleError
+from .engine import TEMPLATE_PREFIX, StudioError
 from .wildcard_engine import CachedLibrary, Library
 
 log = logging.getLogger("KDX-Wildcard-Studio")
@@ -133,7 +133,7 @@ def expand(text: str, seed: int) -> str:
     lib = library()
     if not lib.data:
         dirs, src = resolve_dirs()
-        raise ConsoleError(
+        raise StudioError(
             "KDX Wildcard Studio: no wildcard files found "
             f"({src} folders: {', '.join(dirs) or 'none'}). Set the wildcard folders in the panel.")
     res = lib.expand(text, seed)

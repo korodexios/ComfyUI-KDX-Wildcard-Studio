@@ -7,9 +7,9 @@ import os
 import _helpers  # noqa: F401
 import pytest
 
-from kdx_console import api, pools, wildcards
-from kdx_console.store import Store
-from kdx_console.wildcard_engine import Library
+from kdx_wildcard_studio import api, pools, wildcards
+from kdx_wildcard_studio.store import Store
+from kdx_wildcard_studio.wildcard_engine import Library
 
 FILES = {
     "core/light_sky.txt": "# light for places that are always outdoors\n3::soft daylight\nlow sun\n",
@@ -236,7 +236,7 @@ def test_retire_only_unused_pools(lib_dir):
 
 @pytest.fixture
 def store(lib_dir, tmp_path):
-    return Store(str(tmp_path / "kdx_console"))
+    return Store(str(tmp_path / "kdx_wildcard_studio"))
 
 
 def body(d):

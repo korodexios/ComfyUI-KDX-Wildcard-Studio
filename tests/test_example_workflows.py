@@ -7,7 +7,7 @@ import re
 import pytest
 from _helpers import ROOT
 
-from kdx_console.nodes import KDX_Console
+from kdx_wildcard_studio.nodes import KDX_Wildcard_Studio
 
 FOLDER = os.path.join(ROOT, "example_workflows")
 FILES = sorted(f for f in os.listdir(FOLDER) if f.endswith(".json"))
@@ -34,14 +34,14 @@ def test_links_are_consistent(name):
 
 
 @pytest.mark.parametrize("name", FILES)
-def test_console_node_matches_contract_and_is_not_pinned(name):
+def test_studio_node_matches_contract_and_is_not_pinned(name):
     wf = load(name)
-    consoles = [n for n in wf["nodes"] if n["type"] == "KDX_Console"]
-    assert len(consoles) == 1
-    node = consoles[0]
+    studios = [n for n in wf["nodes"] if n["type"] == "KDX_Wildcard_Studio"]
+    assert len(studios) == 1
+    node = studios[0]
     assert node["widgets_values"][0] == ""  # pin empty -> normal run
-    assert [o["name"] for o in node["outputs"]] == list(KDX_Console.RETURN_NAMES)
-    assert [o["type"] for o in node["outputs"]] == list(KDX_Console.RETURN_TYPES)
+    assert [o["name"] for o in node["outputs"]] == list(KDX_Wildcard_Studio.RETURN_NAMES)
+    assert [o["type"] for o in node["outputs"]] == list(KDX_Wildcard_Studio.RETURN_TYPES)
 
 
 @pytest.mark.parametrize("name", FILES)
@@ -61,12 +61,12 @@ def test_no_private_addresses(name):
 def test_llm_example_wires_llm_enabled_into_chat():
     wf = load("KDX Wildcard Studio - 3 overrides and LLM switch.json")
     nodes = {n["id"]: n for n in wf["nodes"]}
-    console = next(n for n in wf["nodes"] if n["type"] == "KDX_Console")
+    studio = next(n for n in wf["nodes"] if n["type"] == "KDX_Wildcard_Studio")
     chat = next(n for n in wf["nodes"] if n["type"] == "KDX_LLM_Chat")
     links = {lk[0]: lk for lk in wf["links"]}
-    src_slot = [o["name"] for o in console["outputs"]].index("llm_enabled")
+    src_slot = [o["name"] for o in studio["outputs"]].index("llm_enabled")
     inp = next(i for i in chat["inputs"] if i["name"] == "llm_enabled")
     _lid, src, slot, dst, _dslot, typ = links[inp["link"]][:6]
-    assert (nodes[src]["type"], slot, dst, typ) == ("KDX_Console", src_slot, chat["id"], "BOOLEAN")
+    assert (nodes[src]["type"], slot, dst, typ) == ("KDX_Wildcard_Studio", src_slot, chat["id"], "BOOLEAN")
     assert "widget" not in inp  # a socket in KDX-LLM 0.9.0, not a widget
     assert not any(n["type"] == "ComfySwitchNode" for n in wf["nodes"])

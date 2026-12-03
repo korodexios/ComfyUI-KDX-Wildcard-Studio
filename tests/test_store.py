@@ -7,13 +7,13 @@ import threading
 import pytest
 from _helpers import SeqSeeds, cfg, fake_expand
 
-from kdx_console.engine import ConsoleError
-from kdx_console.store import Store
+from kdx_wildcard_studio.engine import StudioError
+from kdx_wildcard_studio.store import Store
 
 
 @pytest.fixture
 def store(tmp_path):
-    s = Store(str(tmp_path / "kdx_console"), seed_fn=SeqSeeds())
+    s = Store(str(tmp_path / "kdx_wildcard_studio"), seed_fn=SeqSeeds())
     s.save_config(cfg(("a", [("x", 2), ("y", 1)]), ("b", [("z", 1)])))
     return s
 
@@ -43,9 +43,9 @@ def test_failed_expand_does_not_advance(store):
 
     with pytest.raises(RuntimeError):
         store.run(boom)
-    with pytest.raises(ConsoleError, match="empty text"):
+    with pytest.raises(StudioError, match="empty text"):
         store.run(lambda t, s: "   ")
-    with pytest.raises(ConsoleError, match="does not exist"):
+    with pytest.raises(StudioError, match="does not exist"):
         store.run(lambda t, s: t)  # wildcard left unexpanded
     assert store.run(fake_expand).plan.index == 1
     assert store.load_state()["channels"]["main"]["runs"] == 1
@@ -120,7 +120,7 @@ def test_config_edit_while_running_revalidates_cursor(store):
 def test_config_edit_disabling_everything_keeps_state_and_errors_clearly(store):
     store.run(fake_expand)
     store.save_config(cfg(("a", [("x", 2, False)])))
-    with pytest.raises(ConsoleError, match="no template is enabled"):
+    with pytest.raises(StudioError, match="no template is enabled"):
         store.run(fake_expand)
     assert store.load_state()["channels"]["main"]["runs"] == 1
 

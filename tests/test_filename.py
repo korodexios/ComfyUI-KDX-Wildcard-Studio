@@ -5,8 +5,8 @@ from datetime import datetime
 
 import pytest
 
-from kdx_console import filename, nodes
-from kdx_console.engine import ConsoleError
+from kdx_wildcard_studio import filename, nodes
+from kdx_wildcard_studio.engine import StudioError
 
 NOW = datetime(2026, 11, 19, 7, 5, 9)
 RUN = {"mode": "sequential", "category": "fashion", "category_name": "Fashion & outdoor", "template": "outdoor",
@@ -67,11 +67,11 @@ def test_empty_and_bad_input():
 
 
 def test_node():
-    out = nodes.KDX_Console_Filename().build(json.dumps(RUN), "%category%/%template%")
+    out = nodes.KDX_Wildcard_Studio_Filename().build(json.dumps(RUN), "%category%/%template%")
     assert out == ("fashion/outdoor",)
-    assert nodes.KDX_Console_Filename.RETURN_TYPES == ("STRING",) == tuple("STRING" for _ in nodes.KDX_Console_Filename.RETURN_NAMES)
-    assert nodes.NODE_CLASS_MAPPINGS["KDX_Console_Filename"] is nodes.KDX_Console_Filename
-    with pytest.raises(ConsoleError):
-        nodes.KDX_Console_Filename().build("{}", "%template%")
-    it = nodes.KDX_Console_Filename.INPUT_TYPES()["required"]
+    assert nodes.KDX_Wildcard_Studio_Filename.RETURN_TYPES == ("STRING",) == tuple("STRING" for _ in nodes.KDX_Wildcard_Studio_Filename.RETURN_NAMES)
+    assert nodes.NODE_CLASS_MAPPINGS["KDX_Wildcard_Studio_Filename"] is nodes.KDX_Wildcard_Studio_Filename
+    with pytest.raises(StudioError):
+        nodes.KDX_Wildcard_Studio_Filename().build("{}", "%template%")
+    it = nodes.KDX_Wildcard_Studio_Filename.INPUT_TYPES()["required"]
     assert it["state_json"][1]["forceInput"] and "%date:" in it["pattern"][1]["default"]

@@ -8,7 +8,7 @@ import zlib
 
 import _helpers  # noqa: F401
 
-from kdx_console import api, gallery
+from kdx_wildcard_studio import api, gallery
 
 
 def chunk(ctype: bytes, data: bytes) -> bytes:
@@ -33,7 +33,7 @@ USED = {"category": "life", "category_name": "Life › home", "template": "loung
 
 def test_reads_text_and_size_and_utf8(tmp_path):
     p = tmp_path / "a.png"
-    write_png(p, [("kdx_console", json.dumps({**USED, "prompt": "She is lying on the sofa — ü"}, ensure_ascii=False))],
+    write_png(p, [("kdx_wildcard_studio", json.dumps({**USED, "prompt": "She is lying on the sofa — ü"}, ensure_ascii=False))],
               size=(1024, 576))
     m = gallery.image_meta(str(p))
     assert m["template"] == "lounge_woman" and m["seed"] == 42 and m["index"] == 2
@@ -44,21 +44,21 @@ def test_reads_text_and_size_and_utf8(tmp_path):
 
 def test_itxt_compressed_is_read(tmp_path):
     p = tmp_path / "b.png"
-    write_png(p, itxt=[("kdx_console", json.dumps(USED))])
+    write_png(p, itxt=[("kdx_wildcard_studio", json.dumps(USED))])
     assert gallery.image_meta(str(p))["template"] == "lounge_woman"
 
 
 def test_old_images_fall_back_to_the_longest_prompt_input(tmp_path):
     p = tmp_path / "c.png"
     graph = {"1": {"inputs": {"text": "x" * 200}}, "2": {"inputs": {"seed": 5, "t": "short"}}}
-    write_png(p, [("kdx_console", json.dumps(USED)), ("prompt", json.dumps(graph))])
+    write_png(p, [("kdx_wildcard_studio", json.dumps(USED)), ("prompt", json.dumps(graph))])
     assert gallery.image_meta(str(p))["prompt"] == "x" * 200
 
 
 def test_foreign_and_broken_files_are_skipped(tmp_path):
     write_png(tmp_path / "other.png", [("prompt", "{}")])
     (tmp_path / "broken.png").write_bytes(b"not a png")
-    write_png(tmp_path / "bad.png", [("kdx_console", "{nope")])
+    write_png(tmp_path / "bad.png", [("kdx_wildcard_studio", "{nope")])
     assert gallery.Gallery().scan(str(tmp_path))["items"] == []
 
 
@@ -68,7 +68,7 @@ def test_scan_newest_first_subfolders_filters_limit_and_since(tmp_path):
     for i, (name, tpl, cat) in enumerate([("a.png", "lounge_woman", "life"), ("sub/b.png", "akt", "nsfw_solo"),
                                           ("c.png", "lounge_woman", "life")]):
         p = tmp_path / name
-        write_png(p, [("kdx_console", json.dumps({**USED, "template": tpl, "category": cat}))])
+        write_png(p, [("kdx_wildcard_studio", json.dumps({**USED, "template": tpl, "category": cat}))])
         os.utime(p, (now - 100 + i * 10, now - 100 + i * 10))
     g = gallery.Gallery()
     items = g.scan(str(tmp_path))["items"]
@@ -83,16 +83,16 @@ def test_scan_newest_first_subfolders_filters_limit_and_since(tmp_path):
 
 def test_cache_rereads_a_changed_file(tmp_path):
     p = tmp_path / "a.png"
-    write_png(p, [("kdx_console", json.dumps(USED))])
+    write_png(p, [("kdx_wildcard_studio", json.dumps(USED))])
     g = gallery.Gallery()
     assert g.scan(str(tmp_path))["items"][0]["seed"] == 42
-    write_png(p, [("kdx_console", json.dumps({**USED, "seed": 7, "template": "x_longer_name"}))])
+    write_png(p, [("kdx_wildcard_studio", json.dumps({**USED, "seed": 7, "template": "x_longer_name"}))])
     os.utime(p, (time.time() + 5, time.time() + 5))
     assert g.scan(str(tmp_path))["items"][0]["seed"] == 7
 
 
 def test_api_query_and_errors(tmp_path):
-    write_png(tmp_path / "a.png", [("kdx_console", json.dumps(USED))])
+    write_png(tmp_path / "a.png", [("kdx_wildcard_studio", json.dumps(USED))])
     status, d = api.get_gallery({"since": "0", "limit": "abc"}, root=str(tmp_path))
     assert status == 200 and d["ok"] and len(d["items"]) == 1
     assert gallery.parse_query({"since": "-5", "limit": "99999"}) == {"since": 0.0, "limit": 99999, "category": "",
@@ -101,12 +101,12 @@ def test_api_query_and_errors(tmp_path):
 
 
 def test_nsfw_templates_are_hidden_unless_the_setting_is_on(tmp_path):
-    from kdx_console.store import Store
+    from kdx_wildcard_studio.store import Store
 
     out = tmp_path / "out"
     out.mkdir()
     for name, tpl in [("a.png", "portrait_woman"), ("b.png", "akt"), ("c.png", "sheer_duo"), ("d.png", "nsfw_two")]:
-        write_png(out / name, [("kdx_console", json.dumps({**USED, "template": tpl}))])
+        write_png(out / name, [("kdx_wildcard_studio", json.dumps({**USED, "template": tpl}))])
     store = Store(root=str(tmp_path / "data"))
     gallery.GALLERY._cache.clear()
     _, d = api.get_gallery({}, root=str(out), store=store)
@@ -117,7 +117,7 @@ def test_nsfw_templates_are_hidden_unless_the_setting_is_on(tmp_path):
 
 
 def test_show_nsfw_is_a_normalized_config_flag():
-    from kdx_console import engine
+    from kdx_wildcard_studio import engine
 
     assert engine.default_config()["show_nsfw"] is False
     cfg, _ = engine.normalize_config({"show_nsfw": True})

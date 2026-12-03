@@ -1,12 +1,12 @@
-"""kdx_console/wildcards.py — folders (config > env > auto), template list, errors. No Impact Pack."""
+"""kdx_wildcard_studio/wildcards.py — folders (config > env > auto), template list, errors. No Impact Pack."""
 
 import os
 
 import _helpers  # noqa: F401
 import pytest
 
-from kdx_console import engine, wildcards
-from kdx_console.engine import ConsoleError
+from kdx_wildcard_studio import engine, wildcards
+from kdx_wildcard_studio.engine import StudioError
 
 
 def write(root, rel, text):
@@ -52,8 +52,8 @@ def test_source_priority(tmp_path, monkeypatch):
 
 def test_user_folder_wins_automatic_when_it_has_files(tmp_path, monkeypatch):
     monkeypatch.setattr(wildcards, "_dirs_provider", lambda: [])
-    monkeypatch.setattr(wildcards, "_user_root_provider", lambda: str(tmp_path / "kdx_console"))
-    user = tmp_path / "kdx_console" / "wildcards"
+    monkeypatch.setattr(wildcards, "_user_root_provider", lambda: str(tmp_path / "kdx_wildcard_studio"))
+    user = tmp_path / "kdx_wildcard_studio" / "wildcards"
     os.makedirs(user)
     assert wildcards.resolve_dirs()[0] != [str(user)]  # empty folder: fall back
     write(user, "README.md", "not a wildcard")
@@ -73,7 +73,7 @@ def test_broken_provider_falls_back(monkeypatch):
 
 def test_empty_library_is_a_clear_error(tmp_path, monkeypatch):
     monkeypatch.setattr(wildcards, "_dirs_provider", lambda: [str(tmp_path / "nothing")])
-    with pytest.raises(ConsoleError, match="no wildcard files found"):
+    with pytest.raises(StudioError, match="no wildcard files found"):
         wildcards.expand("__templates/x__", 1)
 
 

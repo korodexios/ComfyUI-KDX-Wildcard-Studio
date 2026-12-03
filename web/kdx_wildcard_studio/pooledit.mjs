@@ -1,9 +1,9 @@
 // KDX Wildcard Studio - Pool editor (Template builder, phase 2): create a pool, edit its values, weights and order, retire
 // values or the whole pool. Nothing is deleted: the server moves what leaves a pool into wildcards_archive/ (outside
 // the library) and keeps <pool>.txt.bak. Every rule is checked on the server; this window only edits the list.
-import { call, toast } from "./client.mjs?v=0.7.17";
-import { askConfirm } from "./dialog.mjs?v=0.7.17";
-import { NEW_FOLDER, newPoolKey, startFolder } from "./poolname.mjs?v=0.7.17";
+import { call, toast } from "./client.mjs?v=0.7.18";
+import { askConfirm } from "./dialog.mjs?v=0.7.18";
+import { NEW_FOLDER, newPoolKey, startFolder } from "./poolname.mjs?v=0.7.18";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -18,7 +18,7 @@ export async function openPoolEditor({ key = null, folder = "", folders = [], on
     archive: "", warnings: null, samples: [], template: null, dirty: false, busy: false,
   };
   if (!isNew) {
-    const r = await call("GET", `/kdx_console/builder/pool/edit?key=${encodeURIComponent(key)}`);
+    const r = await call("GET", `/kdx_wildcard_studio/builder/pool/edit?key=${encodeURIComponent(key)}`);
     if (!r.ok) { toast(r.error); return; }
     Object.assign(v, { desc: r.pool.desc, lines: r.pool.lines.map((ln) => ({ ...ln, id: Math.random(), o: true })), users: r.users, file: r.file, archive: r.archive });
   } else {
@@ -115,7 +115,7 @@ export async function openPoolEditor({ key = null, folder = "", folders = [], on
     const my = ++ticket;
     const nk = isNew ? newPoolKey(v.nk) : null;
     if (nk?.error) { v.warnings = [{ level: "error", msg: nk.error }]; v.samples = []; paintSide(); return; }
-    const r = await call("POST", "/kdx_console/builder/pool/check", { ...model(), seed });
+    const r = await call("POST", "/kdx_wildcard_studio/builder/pool/check", { ...model(), seed });
     if (my !== ticket || !wrap.isConnected) return;
     if (!r.ok) { v.warnings = [{ level: "error", msg: r.error }]; v.samples = []; }
     else { v.warnings = r.warnings; v.samples = r.samples; v.template = r.template; if (!isNew) v.users = r.users; }
@@ -131,7 +131,7 @@ export async function openPoolEditor({ key = null, folder = "", folders = [], on
     if (warns.length && !(await askConfirm({ title: `Save with ${warns.length} warning${warns.length === 1 ? "" : "s"}?`, text: warns.map((x) => `• ${x.msg}`).join("\n"), okLabel: "Save anyway" }))) return;
     if (v.retired.length && !(await askConfirm({ title: `Retire ${v.retired.length} value${v.retired.length === 1 ? "" : "s"}?`,
       text: `They leave the pool and are appended to ${v.archive} with today's date. Nothing is deleted.`, okLabel: "Save and retire" }))) return;
-    const r = await call("POST", "/kdx_console/builder/pool/save", model());
+    const r = await call("POST", "/kdx_wildcard_studio/builder/pool/save", model());
     if (!r.ok) { toast(r.error); return; }
     toast(`${r.created ? "Created" : "Saved"} ${r.key}${r.archived ? ` · ${r.archived} value(s) moved to the archive` : ""}${r.backup ? " · old file kept as .bak" : ""}.`, "success");
     v.dirty = false;
@@ -141,7 +141,7 @@ export async function openPoolEditor({ key = null, folder = "", folders = [], on
   async function retirePool() {
     if (!(await askConfirm({ title: `Retire the whole pool ${v.key}?`, danger: true, okLabel: "Retire pool",
       text: `No template or pool uses it. Every line is appended to ${v.archive}, then the pool leaves the library.` }))) return;
-    const r = await call("POST", "/kdx_console/builder/pool/retire", { key: v.key });
+    const r = await call("POST", "/kdx_wildcard_studio/builder/pool/retire", { key: v.key });
     if (!r.ok) { if (r.users) { v.users = r.users; paintSide(); } toast(r.error); return; }
     toast(`Retired ${r.key} (${r.lines} lines in the archive).`, "success");
     v.dirty = false;

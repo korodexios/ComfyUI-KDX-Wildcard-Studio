@@ -1,7 +1,7 @@
 // KDX Wildcard Studio - data layer shared by the sidebar tab, the node body and the gear window.
 //
 // One snapshot from the server ({config, state, preview, warnings}); the server is the
-// only source of truth. Updates arrive as `kdx_console.state` events (send_sync), so
+// only source of truth. Updates arrive as `kdx_wildcard_studio.state` events (send_sync), so
 // there is NO polling: one GET when the first view opens and after a reconnect.
 import { api } from "../../../scripts/api.js";
 import { app } from "../../../scripts/app.js";
@@ -20,16 +20,16 @@ export const getSnap = () => snap;
 // user's clicks in the panel; empty = the shared settings.
 const SCOPE_WIDGET = "scope";
 
-export function consoleNodes() {
+export function studioNodes() {
   const g = app.graph;
   if (!g) return [];
-  const nodes = (g._nodes || g.nodes || []).filter((n) => n.type === "KDX_Console");
+  const nodes = (g._nodes || g.nodes || []).filter((n) => n.type === "KDX_Wildcard_Studio");
   return nodes.filter((n) => n.widgets?.some((w) => w.name === SCOPE_WIDGET));
 }
 
 /** Scope of the open workflow: {channel, set} or null (shared). */
 export function getScope() {
-  const w = consoleNodes()[0]?.widgets.find((x) => x.name === SCOPE_WIDGET);
+  const w = studioNodes()[0]?.widgets.find((x) => x.name === SCOPE_WIDGET);
   const v = String(w?.value ?? "").trim();
   if (!v) return null;
   try {
@@ -46,7 +46,7 @@ const scopeText = () => {
 /** Write the scope into every Studio node of the open workflow (null = shared) and reload. */
 export function setScope(scope) {
   const text = scope ? JSON.stringify({ channel: scope.channel, set: scope.set || {} }) : "";
-  for (const n of consoleNodes()) {
+  for (const n of studioNodes()) {
     const w = n.widgets.find((x) => x.name === SCOPE_WIDGET);
     if (!w || w.value === text) continue;
     w.value = text;
@@ -96,7 +96,7 @@ export async function call(method, path, body) {
 export function refresh() {
   if (inflight) { again = true; return inflight; } // the open request may carry an old scope: ask once more
   const sc = scopeText();
-  inflight = call("GET", `/kdx_console/state${sc ? `?scope=${encodeURIComponent(sc)}` : ""}`)
+  inflight = call("GET", `/kdx_wildcard_studio/state${sc ? `?scope=${encodeURIComponent(sc)}` : ""}`)
     .then((d) => { if (d.ok) publish(d); else toast(d.error); return d; })
     .finally(() => {
       inflight = null;
@@ -135,7 +135,7 @@ export function editConfig(mutator, delay = 250) {
   saveTimer = setTimeout(async () => {
     const body = pendingCfg;
     pendingCfg = null;
-    const d = await call("POST", "/kdx_console/config", { config: body });
+    const d = await call("POST", "/kdx_wildcard_studio/config", { config: body });
     if (!d.ok) { toast(d.error); refresh(); }
     else if (d.warnings?.length) toast(d.warnings.join("\n"), "warn");
   }, delay);
@@ -144,7 +144,7 @@ export function editConfig(mutator, delay = 250) {
 /** Expanded prompt for the next run (on demand only, never on a timer). */
 export async function previewPrompt(count = 5) {
   const sc = scopeText();
-  const d = await call("GET", `/kdx_console/preview?expand=1&count=${count}${sc ? `&scope=${encodeURIComponent(sc)}` : ""}`);
+  const d = await call("GET", `/kdx_wildcard_studio/preview?expand=1&count=${count}${sc ? `&scope=${encodeURIComponent(sc)}` : ""}`);
   return d.ok ? d.preview : { upcoming: [], error: d.error };
 }
 
@@ -170,7 +170,7 @@ function attachPick(data, pick) {
   const text = `select=${pick.category}.${pick.template}`;
   if (/[,;\n]/.test(text) || snap?.config?.mode === "pin") return; // not expressible / pin mode keeps its seed
   for (const n of Object.values(data.output)) {
-    if (n?.class_type !== "KDX_Console") continue;
+    if (n?.class_type !== "KDX_Wildcard_Studio") continue;
     n.inputs = n.inputs || {};
     if (n.inputs.overrides !== undefined) continue; // wired by the user
     if (String(n.inputs.pin || "").trim()) continue; // exact reproduction of an image
@@ -205,7 +205,7 @@ if (!app.__kdxQueueHook && typeof app.queuePrompt === "function" && typeof api.q
 }
 
 // The event carries the shared counter; a workflow with its own scope asks for its own snapshot.
-api.addEventListener("kdx_console.state", (e) => {
+api.addEventListener("kdx_wildcard_studio.state", (e) => {
   if (pendingCfg) return;
   if (scopeText()) { if (subs.size) refresh(); } else publish({ ok: true, ...e.detail });
 });
@@ -231,7 +231,7 @@ function queueSettings() {
 // A queued run hit a finished category (on_end = stop): nothing was rendered, and that is not an error.
 // ComfyUI stops its auto-queue only on an error, and "On Change" re-queues whenever a widget changes
 // (a randomized seed changes after every run), so it would loop at full speed: switch auto-queue off.
-api.addEventListener("kdx_console.finished", (e) => {
+api.addEventListener("kdx_wildcard_studio.finished", (e) => {
   const msg = e.detail?.message || "KDX Wildcard Studio: finished";
   const qs = queueSettings();
   if (qs && qs.mode !== "disabled") {
@@ -240,7 +240,7 @@ api.addEventListener("kdx_console.finished", (e) => {
     toast(`${msg} ${was} was switched off.`, "info");
   } else toast(msg, "info");
 });
-api.addEventListener("kdx_console.run", (e) => {
+api.addEventListener("kdx_wildcard_studio.run", (e) => {
   for (const fn of runSubs) { try { fn(e.detail); } catch (_e) { /* view gone */ } }
 });
 api.addEventListener("reconnected", () => { if (subs.size) refresh(); });

@@ -2,10 +2,10 @@
 //
 // Everything shown comes from the server snapshot; every change goes back over REST and
 // the server's event repaints all open views. No timers, no polling.
-import { action, call, consoleNodes, editConfig, getScope, getSnap, newChannel, previewPrompt, setPick, setScope, subscribe,
-  toast } from "./client.mjs?v=0.7.17";
-import { askConfirm, askText } from "./dialog.mjs?v=0.7.17";
-import { ensureTheme } from "./theme.mjs?v=0.7.17";
+import { action, call, studioNodes, editConfig, getScope, getSnap, newChannel, previewPrompt, setPick, setScope, subscribe,
+  toast } from "./client.mjs?v=0.7.18";
+import { askConfirm, askText } from "./dialog.mjs?v=0.7.18";
+import { ensureTheme } from "./theme.mjs?v=0.7.18";
 
 const MODES = [["sequential", "Sequential"], ["manual", "Manual"], ["pin", "Pin"]];
 const ON_END = [["next", "next category"], ["loop", "loop category"], ["stop", "stop"]];
@@ -15,7 +15,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 let profilesCache = null;
 async function loadProfiles() {
   if (profilesCache) return profilesCache;
-  const d = await call("GET", "/kdx_console/profiles");
+  const d = await call("GET", "/kdx_wildcard_studio/profiles");
   profilesCache = d.ok ? d.profiles : [];
   return profilesCache;
 }
@@ -28,7 +28,7 @@ function slugKey(text) {
 }
 
 // Folded categories: a view preference of this browser (localStorage), not part of the config or the workflow.
-const FOLD_KEY = "kdx_console.panel.folded";
+const FOLD_KEY = "kdx_wildcard_studio.panel.folded";
 let folded = new Set();
 try { folded = new Set(JSON.parse(localStorage.getItem(FOLD_KEY) || "[]")); } catch (_e) { /* fresh start */ }
 function saveFolded() {
@@ -53,7 +53,7 @@ function eff(scope, key, shared) {
 
 /** Shared vs. this-workflow switch (only when the open workflow has a Studio node). */
 function scopeCard(scope) {
-  if (!consoleNodes().length) return "";
+  if (!studioNodes().length) return "";
   const n = scope ? Object.keys(scope.set).length : 0;
   const seg = `<span class="kdx-seg"><button data-act="scope" data-on="0" class="${scope ? "" : "on"}"
       title="On/off and the counter are shared by every workflow">Shared</button><button data-act="scope" data-on="1"
@@ -228,7 +228,7 @@ export function mountPanel(el) {
 
   /** Templates in the wildcard folders (cached; refreshed after changes). */
   async function loadTemplates() {
-    const d = await call("GET", "/kdx_console/templates");
+    const d = await call("GET", "/kdx_wildcard_studio/templates");
     view.templates = d.ok ? d.templates : [];
     paint(getSnap());
   }
@@ -272,9 +272,9 @@ export function mountPanel(el) {
     const ti = Number(b.dataset.ti);
     const cfg = getSnap()?.config;
     if (!cfg) return;
-    if (act === "gallery") { import("./gallery.mjs?v=0.7.17").then((m) => m.openGallery()); return; }
-    if (act === "builder") { import("./builder.mjs?v=0.7.17").then((m) => m.openBuilder()); return; }
-    if (act === "packs") { import("./packs.mjs?v=0.7.17").then((m) => m.openPacks()); return; }
+    if (act === "gallery") { import("./gallery.mjs?v=0.7.18").then((m) => m.openGallery()); return; }
+    if (act === "builder") { import("./builder.mjs?v=0.7.18").then((m) => m.openBuilder()); return; }
+    if (act === "packs") { import("./packs.mjs?v=0.7.18").then((m) => m.openPacks()); return; }
     if (act === "fold") {
       const k = b.dataset.key;
       if (folded.has(k)) folded.delete(k); else folded.add(k);
@@ -288,15 +288,15 @@ export function mountPanel(el) {
       paint(getSnap());
       return;
     }
-    if (act === "skip") action("/kdx_console/skip");
-    else if (act === "reset") action("/kdx_console/reset");
+    if (act === "skip") action("/kdx_wildcard_studio/skip");
+    else if (act === "reset") action("/kdx_wildcard_studio/reset");
     else if (act === "import") {
-      const d = await call("POST", "/kdx_console/import", {});
+      const d = await call("POST", "/kdx_wildcard_studio/import", {});
       if (!d.ok) toast(d.error);
       else toast(`Added: ${d.report.added.length}, missing: ${d.report.missing.length}`, "success");
       loadTemplates();
     } else if (act === "restore") {
-      const d = await call("POST", "/kdx_console/import", { restore: true });
+      const d = await call("POST", "/kdx_wildcard_studio/import", { restore: true });
       if (!d.ok) toast(d.error);
       else toast(`Restored: ${d.report.added.length}`, "success");
       loadTemplates();
@@ -375,7 +375,7 @@ export function mountPanel(el) {
     else if (act === "select") {
       const cat = cfg.categories[ci];
       setPick(cat.key, cat.templates[ti].name); // the next queued prompt keeps this template
-      action("/kdx_console/select", { category: cat.key, template: cat.templates[ti].name });
+      action("/kdx_wildcard_studio/select", { category: cat.key, template: cat.templates[ti].name });
     } else if (act === "prompt") {
       view.showPrompt = !view.showPrompt;
       view.promptText = null;

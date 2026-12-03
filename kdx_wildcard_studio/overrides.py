@@ -20,7 +20,7 @@ import copy
 import re
 from dataclasses import dataclass, field
 
-from .engine import MODES, SEED_MAX, ConsoleError, find_category, find_template, template_name
+from .engine import MODES, SEED_MAX, StudioError, find_category, find_template, template_name
 
 _SPLIT = re.compile(r"[,;\n]+")
 _ON = {"on", "1", "true", "yes", "enable", "enabled"}
@@ -47,7 +47,7 @@ def _onoff(key: str, value: str) -> bool:
         return True
     if v in _OFF:
         return False
-    raise ConsoleError(f"KDX Wildcard Studio overrides: '{key}={value}' — value must be on/off.")
+    raise StudioError(f"KDX Wildcard Studio overrides: '{key}={value}' — value must be on/off.")
 
 
 def parse(text) -> Overrides:
@@ -58,25 +58,25 @@ def parse(text) -> Overrides:
             continue
         m = re.match(r"^([^=:]+)[=:](.*)$", item)
         if not m:
-            raise ConsoleError(f"KDX Wildcard Studio overrides: '{item}' — expected key=value.")
+            raise StudioError(f"KDX Wildcard Studio overrides: '{item}' — expected key=value.")
         key, value = m.group(1).strip().lower(), m.group(2).strip()
         if key == "mode":
             v = value.lower()
             if v not in MODES:
-                raise ConsoleError(f"KDX Wildcard Studio overrides: mode={value} — allowed: {', '.join(MODES)}.")
+                raise StudioError(f"KDX Wildcard Studio overrides: mode={value} — allowed: {', '.join(MODES)}.")
             ov.mode = v
         elif key == "select":
             if "." not in value:
-                raise ConsoleError(f"KDX Wildcard Studio overrides: select={value} — expected category.template.")
+                raise StudioError(f"KDX Wildcard Studio overrides: select={value} — expected category.template.")
             c, t = value.split(".", 1)
             ov.select = {"category": c.strip().lower(), "template": template_name(t)}
         elif key == "seed":
             try:
                 s = int(value)
             except ValueError:
-                raise ConsoleError(f"KDX Wildcard Studio overrides: seed={value} is not a number.") from None
+                raise StudioError(f"KDX Wildcard Studio overrides: seed={value} is not a number.") from None
             if not 0 <= s <= SEED_MAX:
-                raise ConsoleError(f"KDX Wildcard Studio overrides: seed must be 0..{SEED_MAX}.")
+                raise StudioError(f"KDX Wildcard Studio overrides: seed must be 0..{SEED_MAX}.")
             ov.seed = s
         elif key == "llm":
             ov.llm = _onoff(key, value)
@@ -102,7 +102,7 @@ def apply(cfg: dict, ov: Overrides) -> dict:
             ci = find_category(eff, ck)
             if ci is None:
                 known = ", ".join(c["key"] for c in eff["categories"]) or "(none)"
-                raise ConsoleError(f"KDX Wildcard Studio overrides: unknown category '{ck}'. Known: {known}.")
+                raise StudioError(f"KDX Wildcard Studio overrides: unknown category '{ck}'. Known: {known}.")
             cats = [eff["categories"][ci]]
         for cat in cats:
             if tn is None:
@@ -116,7 +116,7 @@ def apply(cfg: dict, ov: Overrides) -> dict:
                 ti = find_template(cat, tn)
                 if ti is None:
                     known = ", ".join(t["name"] for t in cat["templates"]) or "(none)"
-                    raise ConsoleError(
+                    raise StudioError(
                         f"KDX Wildcard Studio overrides: template '{tn}' is not in category '{cat['key']}'. Known: {known}.")
                 cat["templates"][ti]["enabled"] = on
                 if on:

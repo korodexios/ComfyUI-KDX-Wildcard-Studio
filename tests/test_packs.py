@@ -8,9 +8,9 @@ import zipfile
 import _helpers  # noqa: F401
 import pytest
 
-from kdx_console import api, packs, wildcards
-from kdx_console.store import Store
-from kdx_console.wildcard_engine import Library
+from kdx_wildcard_studio import api, packs, wildcards
+from kdx_wildcard_studio.store import Store
+from kdx_wildcard_studio.wildcard_engine import Library
 
 POOLS = {
     "core/shot": "a close portrait, 4:5\n2::a wide view, 3:2",
@@ -416,7 +416,7 @@ def test_install_refuses_a_link_target(wc, tmp_path):
 def env(wc, tmp_path, monkeypatch):
     monkeypatch.setattr(wildcards, "_dirs_provider", lambda: [str(wc)])
     monkeypatch.setattr(packs, "SAMPLES", 20)
-    store = Store(str(tmp_path / "kdx_console"))
+    store = Store(str(tmp_path / "kdx_wildcard_studio"))
     store.save_config({"categories": [{"key": "mine", "name": "Mine", "templates": []}]})
     return store, wc
 

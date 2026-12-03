@@ -1,6 +1,6 @@
 """Templates removed in the panel (``ignored``) are kept out of Import until restored."""
 
-from kdx_console import engine, importer
+from kdx_wildcard_studio import engine, importer
 
 
 def _cfg(**kw):

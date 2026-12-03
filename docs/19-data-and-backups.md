@@ -10,7 +10,7 @@ user/kdx_wildcard_studio/
   wildcards/      your wildcard library: templates/*.txt and the files they use
 ```
 
-Before 0.7.13 the folder was `user/kdx_console/`. The first start of 0.7.13 renames it (nothing is copied or
+Before 0.7.13 the folder was `user/kdx_wildcard_studio/`. The first start of 0.7.13 renames it (nothing is copied or
 deleted); a link that pointed into the old folder, for example Impact Pack's `custom_wildcards`, has to be pointed
 at the new one.
 

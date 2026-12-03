@@ -5,11 +5,11 @@
 // Nothing is written without the user's click, and nothing is replaced without asking; the old values are returned
 // so the caller can offer "Restore previous text" (Ctrl+Z works as well).
 import { app } from "../../../scripts/app.js";
-import { consoleNodes, toast } from "./client.mjs?v=0.7.17";
-import { askPick } from "./dialog.mjs?v=0.7.17";
+import { studioNodes, toast } from "./client.mjs?v=0.7.18";
+import { askPick } from "./dialog.mjs?v=0.7.18";
 
 function targetNode() {
-  const nodes = consoleNodes();
+  const nodes = studioNodes();
   if (!nodes.length) { toast("No KDX Wildcard Studio node in the open workflow."); return null; }
   const sel = Object.values(app.canvas?.selected_nodes || {}).filter((n) => nodes.includes(n));
   if (sel.length === 1) return sel[0];

@@ -237,7 +237,7 @@ export function ensureTheme() {
   if (injected) return;
   injected = true;
   const st = document.createElement("style");
-  st.id = "kdx-console-style";
+  st.id = "kdx-wildcard-studio-style";
   st.textContent = CSS;
   document.head.appendChild(st);
   detectLight();

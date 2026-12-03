@@ -1,6 +1,6 @@
 """Gallery: find the images KDX Wildcard Studio made, with what made them (pure logic, no ComfyUI imports).
 
-Every image saved after a KDX Wildcard Studio run carries a ``kdx_console`` text chunk (see ``embed.py``): category,
+Every image saved after a KDX Wildcard Studio run carries a ``kdx_wildcard_studio`` text chunk (see ``embed.py``): category,
 template, seed and, since 0.6.9, the expanded prompt. The gallery walks an output folder, reads only the PNG
 header chunks (never the pixels), and returns the newest images first. Results are cached per file
 (path + mtime + size), so opening the gallery again reads only new files.
@@ -15,7 +15,7 @@ import threading
 import zlib
 
 PNG_SIG = b"\x89PNG\r\n\x1a\n"
-META_KEY = "kdx_console"
+META_KEY = "kdx_wildcard_studio"
 DEFAULT_LIMIT = 600
 MAX_LIMIT = 5000
 MAX_CHUNK = 32 * 1024 * 1024  # a text chunk larger than this is not ours; stop reading
@@ -196,7 +196,7 @@ GALLERY = Gallery()
 
 
 def parse_query(q: dict) -> dict:
-    """Query string of ``GET /kdx_console/gallery`` -> keyword arguments of :meth:`Gallery.scan`."""
+    """Query string of ``GET /kdx_wildcard_studio/gallery`` -> keyword arguments of :meth:`Gallery.scan`."""
 
     def num(key: str, default: float) -> float:
         try:

@@ -8,9 +8,9 @@ import random
 import _helpers  # noqa: F401
 import pytest
 
-from kdx_console import api, keep, wildcards
-from kdx_console.store import Store
-from kdx_console.wildcard_engine import Library
+from kdx_wildcard_studio import api, keep, wildcards
+from kdx_wildcard_studio.store import Store
+from kdx_wildcard_studio.wildcard_engine import Library
 
 STARTER = os.path.join(_helpers.ROOT, "starter_wildcards")
 

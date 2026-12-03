@@ -1,4 +1,4 @@
-"""The New pool window's folder and name rules (web/kdx_console/poolname.mjs), run in Node; skipped without Node."""
+"""The New pool window's folder and name rules (web/kdx_wildcard_studio/poolname.mjs), run in Node; skipped without Node."""
 
 import json
 import os
@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 from _helpers import ROOT
 
-from kdx_console import pools
+from kdx_wildcard_studio import pools
 
 NODE = shutil.which("node")
-MODULE = Path(ROOT, "web", "kdx_console", "poolname.mjs").as_uri()
+MODULE = Path(ROOT, "web", "kdx_wildcard_studio", "poolname.mjs").as_uri()
 
 CASES = [
     # (choice, typed, name) -> (key, error contains)
@@ -60,5 +60,5 @@ def test_start_folder_is_never_a_guess():
 
 def test_module_has_no_imports():
     """Pure on purpose: Node loads it without ComfyUI."""
-    text = Path(ROOT, "web", "kdx_console", "poolname.mjs").read_text(encoding="utf-8")
+    text = Path(ROOT, "web", "kdx_wildcard_studio", "poolname.mjs").read_text(encoding="utf-8")
     assert "import " not in text and os.path.basename(MODULE) == "poolname.mjs"

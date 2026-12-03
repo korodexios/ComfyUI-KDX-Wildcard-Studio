@@ -1,6 +1,6 @@
 # Wildcards
 
-KDX Wildcard Studio has its own wildcard engine (`kdx_console/wildcard_engine.py`, MIT). It needs no other custom
+KDX Wildcard Studio has its own wildcard engine (`kdx_wildcard_studio/wildcard_engine.py`, MIT). It needs no other custom
 node. It reads the same kind of library the Impact Pack uses — folders of `.txt` files — and understands the
 syntax those files use. Same text + same seed = same prompt.
 

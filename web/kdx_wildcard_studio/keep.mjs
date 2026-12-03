@@ -2,14 +2,14 @@
 // (pose, clothing, place, light, style …) and let the rest vary. One window for the Gallery (image details) and the
 // Template builder (a preview sample).
 //
-// The server owns the logic (kdx_console/keep.py): it expands the template again with the image's seed and a record
+// The server owns the logic (kdx_wildcard_studio/keep.py): it expands the template again with the image's seed and a record
 // of every pick, checks it against the prompt stored in the image, and turns the kept parts into a template line
 // (kept parts as fixed text, the choices around them kept, everything else still wildcards). This view only shows
 // the parts and sends the ids that are kept. Writes to the node happen on the user's click only.
-import { ensureTheme } from "./theme.mjs?v=0.7.17";
-import { call, getSnap, refresh, toast } from "./client.mjs?v=0.7.17";
-import { askConfirm, askText } from "./dialog.mjs?v=0.7.17";
-import { restoreText, useTextOnNode } from "./nodewrite.mjs?v=0.7.17";
+import { ensureTheme } from "./theme.mjs?v=0.7.18";
+import { call, getSnap, refresh, toast } from "./client.mjs?v=0.7.18";
+import { askConfirm, askText } from "./dialog.mjs?v=0.7.18";
+import { restoreText, useTextOnNode } from "./nodewrite.mjs?v=0.7.18";
 
 let win = null;
 let poolCache = null; // the library's pools for Replace / Add (loaded on first use)
@@ -67,7 +67,7 @@ function ensureCss() {
   if (cssDone) return;
   cssDone = true;
   const st = document.createElement("style");
-  st.id = "kdx-console-keep-style";
+  st.id = "kdx-wildcard-studio-keep-style";
   st.textContent = CSS;
   document.head.appendChild(st);
 }
@@ -111,7 +111,7 @@ export async function openKeep(opts = {}) {
   // Plain text can be replaced where it is not part of a pick: the prompt itself, the chosen template line, {x}.
   // Inside a pick (an option of a group), a click keeps the pick, as before.
   const plainText = (n) => n.kind === "root" || n.solo || (n.kind === "token" && n.src.startsWith("__templates/"));
-  const d = await call("POST", "/kdx_console/keep", { ...input, seed: opts.seed, expected: opts.expected || "" });
+  const d = await call("POST", "/kdx_wildcard_studio/keep", { ...input, seed: opts.seed, expected: opts.expected || "" });
   if (!win) return;
   if (!d.ok) {
     el.querySelector(".kdx-muted").innerHTML = `<span class="kdx-err">${esc(d.error || "could not take the prompt apart")}</span>`;
@@ -353,7 +353,7 @@ export async function openKeep(opts = {}) {
   async function build() {
     const my = ++ticket;
     const on = canLock();
-    const r = await call("POST", "/kdx_console/keep/build", { ...input, seed: opts.seed, locks: on ? [...v.locks] : [],
+    const r = await call("POST", "/kdx_wildcard_studio/keep/build", { ...input, seed: opts.seed, locks: on ? [...v.locks] : [],
       swaps: on ? Object.fromEntries(v.swaps) : {}, append: on ? v.append : "", marks: on ? [...v.marks] : [], drop_text: on && v.dropText,
       fingerprint: v.data.fingerprint, count: v.count, sample_seed: v.sampleSeed });
     if (my !== ticket || !win) return;
@@ -374,7 +374,7 @@ export async function openKeep(opts = {}) {
   /** Choose a pool of the library, or type wildcards / words. Resolves to the text or null. */
   async function pickPool(title, now = "") {
     if (!poolCache) {
-      const r = await call("GET", "/kdx_console/builder");
+      const r = await call("GET", "/kdx_wildcard_studio/builder");
       if (!r.ok) { toast(r.error); return null; }
       poolCache = r.pools.filter((p) => !p.key.startsWith("templates/"));
     }
@@ -433,10 +433,10 @@ export async function openKeep(opts = {}) {
     if (name == null) return;
     const clean = name.trim().toLowerCase().replace(/\.txt$/, "");
     const req = { name: clean, text, category: v.category };
-    let r = await call("POST", "/kdx_console/builder/save", req);
+    let r = await call("POST", "/kdx_wildcard_studio/builder/save", req);
     if (!r.ok && r.exists) {
       if (!(await askConfirm({ title: `Replace templates/${clean}.txt?`, text: `A template with this name exists. The old version is kept as templates/${clean}.txt.bak.`, okLabel: "Replace", danger: true }))) return;
-      r = await call("POST", "/kdx_console/builder/save", { ...req, overwrite: true });
+      r = await call("POST", "/kdx_wildcard_studio/builder/save", { ...req, overwrite: true });
     }
     if (!r.ok) { toast(r.error); return; }
     toast(`Saved templates/${r.name}.txt${r.backup ? " (old file kept as .bak)" : ""}${r.category ? ` and added it to ${r.category}` : ""}.`, "success");
@@ -445,7 +445,7 @@ export async function openKeep(opts = {}) {
   async function toBuilder() {
     const text = v.built?.template;
     if (!text) return;
-    const { openBuilder } = await import("./builder.mjs?v=0.7.17");
+    const { openBuilder } = await import("./builder.mjs?v=0.7.18");
     close();
     openBuilder({ text, name: suggestName() });
   }

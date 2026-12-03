@@ -4,9 +4,9 @@
 // or while a workflow loads. The only writes are the user's own clicks: "Clear pin" clears the
 // hidden `pin` widget, the panel's per-workflow settings fill the hidden `scope` widget.
 // The body only renders server state.
-import { editConfig, getSnap, onRun, subscribe } from "./client.mjs?v=0.7.17";
-import { mountPanel } from "./panel.mjs?v=0.7.17";
-import { ensureTheme } from "./theme.mjs?v=0.7.17";
+import { editConfig, getSnap, onRun, subscribe } from "./client.mjs?v=0.7.18";
+import { mountPanel } from "./panel.mjs?v=0.7.18";
+import { ensureTheme } from "./theme.mjs?v=0.7.18";
 
 const BODY_H = 74;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -107,7 +107,7 @@ export function setupNode(node) {
   if (sw) { const cb = sw.callback; sw.callback = function (...a) { const r = cb?.apply(this, a); node._kdxRender?.(); return r; }; }
   const root = document.createElement("div");
   root.className = "kdx-root kdx-node";
-  const widget = node.addDOMWidget("kdx_console_ui", "kdx_console", root, {
+  const widget = node.addDOMWidget("kdx_wildcard_studio_ui", "kdx_wildcard_studio", root, {
     serialize: false, // the DOM body owns no state; widgets_values stays [pin, scope, user_text, use_user_text, user_system_prompt]
     getValue: () => undefined,
     setValue: () => {},

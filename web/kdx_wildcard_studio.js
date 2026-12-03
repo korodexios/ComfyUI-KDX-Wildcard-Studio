@@ -1,7 +1,7 @@
 // KDX Wildcard Studio - frontend entry: sidebar tab + node body. One small hook (client.mjs): the template picked with ▶ is attached to the next queued prompt.
 import { app } from "../../scripts/app.js";
-import { setupNode } from "./kdx_console/node.mjs?v=0.7.17";
-import { mountPanel } from "./kdx_console/panel.mjs?v=0.7.17";
+import { setupNode } from "./kdx_wildcard_studio/node.mjs?v=0.7.18";
+import { mountPanel } from "./kdx_wildcard_studio/panel.mjs?v=0.7.18";
 
 app.registerExtension({
   name: "KDX.Studio",
@@ -10,7 +10,7 @@ app.registerExtension({
     const em = app.extensionManager;
     if (em?.registerSidebarTab) {
       em.registerSidebarTab({
-        id: "kdx-console",
+        id: "kdx-wildcard-studio",
         icon: "pi pi-sliders-h",
         title: "KDX Wildcard Studio",
         tooltip: "KDX Wildcard Studio – categories and templates",
@@ -24,7 +24,7 @@ app.registerExtension({
   },
 
   async beforeRegisterNodeDef(nodeType, nodeData) {
-    if (nodeData?.name !== "KDX_Console") return;
+    if (nodeData?.name !== "KDX_Wildcard_Studio") return;
     const onCreated = nodeType.prototype.onNodeCreated;
     nodeType.prototype.onNodeCreated = function (...a) {
       const r = onCreated?.apply(this, a);

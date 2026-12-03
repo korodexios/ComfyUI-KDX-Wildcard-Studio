@@ -1,4 +1,4 @@
-"""ComfyUI node ``KDX_Console`` (V1 API). Settings live in the panel/REST, not in widgets.
+"""ComfyUI node ``KDX_Wildcard_Studio`` (V1 API). Settings live in the panel/REST, not in widgets.
 
 Inputs (positional ``widgets_values`` — never rename/reorder, new ones only at the end):
   * ``pin``        STRING widget (hidden by the panel JS). Empty = normal run. Filled
@@ -24,7 +24,7 @@ import json
 import logging
 
 from . import embed, filename, profiles, wildcards
-from .engine import ConsoleError, ConsoleFinished, Pin, random_seed
+from .engine import StudioError, StudioFinished, Pin, random_seed
 from .store import Store
 
 log = logging.getLogger("KDX-Wildcard-Studio")
@@ -60,7 +60,7 @@ def _summary(plan) -> str:
     return f"{plan.category_name} › {plan.template} · {pos} · seed {plan.seed}"
 
 
-class KDX_Console:
+class KDX_Wildcard_Studio:
     CATEGORY = "KDX/Wildcard Studio"
     FUNCTION = "run"
     DESCRIPTION = ("Control centre for wildcard templates: every successful Run advances a server-side counter "
@@ -147,7 +147,7 @@ class KDX_Console:
         try:
             res = store.run(wildcards.expand, overrides=overrides or "", pin=pin or "", scope=scope or "",
                             resolve_system_prompt=profiles.resolve)
-        except ConsoleFinished as e:
+        except StudioFinished as e:
             return finished_result(store, str(e))
         p = res.plan
         used = res.used
@@ -160,7 +160,7 @@ class KDX_Console:
             log.warning("[KDX-Wildcard-Studio] metadata not embedded: %s", e)
         summary = _summary(p)
         return {
-            "ui": {"kdx_console": [{"summary": summary, "used": used}]},
+            "ui": {"kdx_wildcard_studio": [{"summary": summary, "used": used}]},
             "result": (res.prompt, res.system_prompt_text if p.llm_enabled else "", p.category, p.template,
                        p.index, p.repeat_left, bool(p.llm_enabled), json.dumps(used, ensure_ascii=False)),
         }
@@ -206,7 +206,7 @@ def user_result(text: str, pin, unique_id, extra_pnginfo, llm_enabled: bool = Fa
         seed = random_seed()
     prompt = wildcards.expand(text, seed) if any(t in text for t in _WILDCARD_SYNTAX) else text
     if not isinstance(prompt, str) or not prompt.strip():
-        raise ConsoleError("KDX Wildcard Studio: the user prompt expanded to empty text.")
+        raise StudioError("KDX Wildcard Studio: the user prompt expanded to empty text.")
     used = {"category": USER_CATEGORY, "template": USER_TEMPLATE, "seed": seed, "user_text": text,
             "system_prompt": system_prompt, "llm_enabled": llm_enabled}
     try:
@@ -216,7 +216,7 @@ def user_result(text: str, pin, unique_id, extra_pnginfo, llm_enabled: bool = Fa
     summary = (f"✍ user prompt · seed {seed}" + (" · LLM" if llm_enabled else "")
                + (" · from image" if pinned else ""))
     return {
-        "ui": {"kdx_console": [{"summary": summary, "used": used}]},
+        "ui": {"kdx_wildcard_studio": [{"summary": summary, "used": used}]},
         "result": (prompt, system_prompt_text, USER_CATEGORY, USER_TEMPLATE, 1, 0, llm_enabled,
                    json.dumps(used, ensure_ascii=False)),
     }
@@ -238,14 +238,14 @@ def finished_result(store, message: str) -> dict:
     """A stopped category is done, not broken: render nothing, say so, raise no error."""
     blocker = _blocker()
     if blocker is None:  # ComfyUI too old to block quietly: fall back to the readable error
-        raise ConsoleFinished(message)
+        raise StudioFinished(message)
     store.notify_finished(message)
     log.info("[KDX-Wildcard-Studio] %s", message)
-    return {"ui": {"kdx_console": [{"summary": "✅ " + message, "used": {}, "finished": True}]},
-            "result": tuple(blocker for _ in KDX_Console.RETURN_TYPES)}
+    return {"ui": {"kdx_wildcard_studio": [{"summary": "✅ " + message, "used": {}, "finished": True}]},
+            "result": tuple(blocker for _ in KDX_Wildcard_Studio.RETURN_TYPES)}
 
 
-class KDX_Console_Filename:
+class KDX_Wildcard_Studio_Filename:
     """Builds ``filename_prefix`` for Save Image from the run's data (template, category, seed, date, ...)."""
 
     CATEGORY = "KDX/Wildcard Studio"
@@ -274,11 +274,11 @@ class KDX_Console_Filename:
         try:
             return (filename.build(pattern, filename.parse_data(state_json)),)
         except filename.FilenameError as e:
-            raise ConsoleError(str(e)) from None
+            raise StudioError(str(e)) from None
 
 
-NODE_CLASS_MAPPINGS = {"KDX_Console": KDX_Console, "KDX_Console_Filename": KDX_Console_Filename}
-NODE_DISPLAY_NAME_MAPPINGS = {"KDX_Console": "🎛️ KDX • Wildcard Studio", "KDX_Console_Filename": "🏷️ KDX • Filename"}
+NODE_CLASS_MAPPINGS = {"KDX_Wildcard_Studio": KDX_Wildcard_Studio, "KDX_Wildcard_Studio_Filename": KDX_Wildcard_Studio_Filename}
+NODE_DISPLAY_NAME_MAPPINGS = {"KDX_Wildcard_Studio": "🎛️ KDX • Wildcard Studio", "KDX_Wildcard_Studio_Filename": "🏷️ KDX • Filename"}
 
-__all__ = ["ConsoleError", "KDX_Console", "KDX_Console_Filename", "NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS",
+__all__ = ["StudioError", "KDX_Wildcard_Studio", "KDX_Wildcard_Studio_Filename", "NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS",
            "get_store"]

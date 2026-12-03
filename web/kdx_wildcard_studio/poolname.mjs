@@ -1,5 +1,5 @@
 // KDX Wildcard Studio - the folder and name of a new pool, as the New pool window builds them (pure, no imports, so it can be
-// tested on its own). The server checks the same rules again (kdx_console/pools.py check_key) before writing.
+// tested on its own). The server checks the same rules again (kdx_wildcard_studio/pools.py check_key) before writing.
 
 export const NEW_FOLDER = "__new__";
 export const FOLDER_RE = /^[a-z0-9][a-z0-9_-]{0,63}(\/[a-z0-9][a-z0-9_-]{0,63})*$/;

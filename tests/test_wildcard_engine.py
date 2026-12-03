@@ -1,4 +1,4 @@
-"""KDX wildcard engine (kdx_console/wildcard_engine.py) — syntax and library loading."""
+"""KDX wildcard engine (kdx_wildcard_studio/wildcard_engine.py) — syntax and library loading."""
 
 import collections
 import os
@@ -7,7 +7,7 @@ import time
 import _helpers  # noqa: F401  (puts the package on sys.path)
 import pytest
 
-from kdx_console.wildcard_engine import CachedLibrary, Library, normalize_key, parse_weight
+from kdx_wildcard_studio.wildcard_engine import CachedLibrary, Library, normalize_key, parse_weight
 
 
 def lib(**m):

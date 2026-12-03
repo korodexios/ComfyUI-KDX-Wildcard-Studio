@@ -1,38 +1,38 @@
 """REST handlers as plain functions (``(status, dict)``), wired to aiohttp in routes.py.
 
-GET  /kdx_console/state     snapshot {config, state, preview, warnings}; ?scope=<workflow scope JSON> gives
+GET  /kdx_wildcard_studio/state     snapshot {config, state, preview, warnings}; ?scope=<workflow scope JSON> gives
                             that workflow's counter and preview (skip / reset / select take "scope" too)
-GET  /kdx_console/config    config
-POST /kdx_console/config    full config -> validated + stored (cursor re-validated)
-POST /kdx_console/select    {category, template[, mode]}  cursor (+ manual/pin target)
-POST /kdx_console/reset     {}
-POST /kdx_console/skip      {}
-GET  /kdx_console/preview   ?overrides=&count=&expand=1   upcoming runs (+ first prompt text)
-POST /kdx_console/import    {prune?: bool, restore?: bool}  merge templates from the wildcard folders (no NSFW);
+GET  /kdx_wildcard_studio/config    config
+POST /kdx_wildcard_studio/config    full config -> validated + stored (cursor re-validated)
+POST /kdx_wildcard_studio/select    {category, template[, mode]}  cursor (+ manual/pin target)
+POST /kdx_wildcard_studio/reset     {}
+POST /kdx_wildcard_studio/skip      {}
+GET  /kdx_wildcard_studio/preview   ?overrides=&count=&expand=1   upcoming runs (+ first prompt text)
+POST /kdx_wildcard_studio/import    {prune?: bool, restore?: bool}  merge templates from the wildcard folders (no NSFW);
                             restore also brings back templates removed in the panel
-GET  /kdx_console/templates safe template names in the wildcard folders
-GET  /kdx_console/profiles  KDX-LLM system-prompt profile names
-GET  /kdx_console/gallery   ?since=<epoch>&limit=&category=&template=  images made by KDX Wildcard Studio, newest first
-GET  /kdx_console/builder              builder palette: pools (+ users), ready sentences, starters, templates
-GET  /kdx_console/builder/pool         ?key=core/light_sky   values, description and users of one pool
-GET  /kdx_console/builder/template     ?name=   a template as bubbles (+ the categories it is in)
-POST /kdx_console/builder/parse        {text}   a line as bubbles
-POST /kdx_console/builder/preview      {nodes, name?, count?, seed?}   template line, checks, expansions
-POST /kdx_console/builder/save         {name, nodes | text, overwrite?, category?}   write templates/<name>.txt
-POST /kdx_console/keep                 {template | text, seed, expected?}   an image's prompt as the picks that made it
-POST /kdx_console/keep/build           {template | text, seed, locks, swaps?, append?, fingerprint?, count?,
+GET  /kdx_wildcard_studio/templates safe template names in the wildcard folders
+GET  /kdx_wildcard_studio/profiles  KDX-LLM system-prompt profile names
+GET  /kdx_wildcard_studio/gallery   ?since=<epoch>&limit=&category=&template=  images made by KDX Wildcard Studio, newest first
+GET  /kdx_wildcard_studio/builder              builder palette: pools (+ users), ready sentences, starters, templates
+GET  /kdx_wildcard_studio/builder/pool         ?key=core/light_sky   values, description and users of one pool
+GET  /kdx_wildcard_studio/builder/template     ?name=   a template as bubbles (+ the categories it is in)
+POST /kdx_wildcard_studio/builder/parse        {text}   a line as bubbles
+POST /kdx_wildcard_studio/builder/preview      {nodes, name?, count?, seed?}   template line, checks, expansions
+POST /kdx_wildcard_studio/builder/save         {name, nodes | text, overwrite?, category?}   write templates/<name>.txt
+POST /kdx_wildcard_studio/keep                 {template | text, seed, expected?}   an image's prompt as the picks that made it
+POST /kdx_wildcard_studio/keep/build           {template | text, seed, locks, swaps?, append?, fingerprint?, count?,
                                        sample_seed?, marks?, drop_text?}
                                        the template with those parts kept / replaced + live samples
-GET  /kdx_console/builder/pool/edit    ?key=   a pool for the editor (description, lines, users, file)
-POST /kdx_console/builder/pool/check   {key, desc, lines, new?}   checks, users, 3 prompts with the edited pool
-POST /kdx_console/builder/pool/save    {key, desc, lines, new?}   write it (.bak; removed values to the archive)
-POST /kdx_console/builder/pool/retire  {key}   the whole pool into the archive (409 while it is used)
-GET  /kdx_console/packs                installed packs, licenses, templates for the export form
-POST /kdx_console/packs/plan           {templates, meta}   what an export would hold + the checks (no zip)
-POST /kdx_console/packs/export         {templates, meta}   the pack as a .zip download
-POST /kdx_console/packs/inspect        zip bytes   checks, what it adds, collisions, 3 example prompts
-POST /kdx_console/packs/install        zip bytes ?replace=1&category=<key>|new_category=<name>
-POST /kdx_console/packs/uninstall      {name}   remove packs/<name>/ and its templates
+GET  /kdx_wildcard_studio/builder/pool/edit    ?key=   a pool for the editor (description, lines, users, file)
+POST /kdx_wildcard_studio/builder/pool/check   {key, desc, lines, new?}   checks, users, 3 prompts with the edited pool
+POST /kdx_wildcard_studio/builder/pool/save    {key, desc, lines, new?}   write it (.bak; removed values to the archive)
+POST /kdx_wildcard_studio/builder/pool/retire  {key}   the whole pool into the archive (409 while it is used)
+GET  /kdx_wildcard_studio/packs                installed packs, licenses, templates for the export form
+POST /kdx_wildcard_studio/packs/plan           {templates, meta}   what an export would hold + the checks (no zip)
+POST /kdx_wildcard_studio/packs/export         {templates, meta}   the pack as a .zip download
+POST /kdx_wildcard_studio/packs/inspect        zip bytes   checks, what it adds, collisions, 3 example prompts
+POST /kdx_wildcard_studio/packs/install        zip bytes ?replace=1&category=<key>|new_category=<name>
+POST /kdx_wildcard_studio/packs/uninstall      {name}   remove packs/<name>/ and its templates
 """
 
 from __future__ import annotations
@@ -43,24 +43,24 @@ import os
 
 from . import builder, engine, gallery, importer, keep, packs, pools, profiles, wildcards
 from . import scope as scope_mod
-from .engine import ConsoleError
+from .engine import StudioError
 from .store import Store
 
 log = logging.getLogger("KDX-Wildcard-Studio")
 
 MAX_BODY = 512 * 1024
-EVENT = "kdx_console.state"
+EVENT = "kdx_wildcard_studio.state"
 
 
 def parse_body(body: bytes) -> dict:
     if len(body) > MAX_BODY:
-        raise ConsoleError("request too large")
+        raise StudioError("request too large")
     try:
         data = json.loads(body.decode("utf-8") or "{}")
     except (UnicodeDecodeError, ValueError) as e:
-        raise ConsoleError(f"invalid JSON: {e}") from e
+        raise StudioError(f"invalid JSON: {e}") from e
     if not isinstance(data, dict):
-        raise ConsoleError("expected a JSON object")
+        raise StudioError("expected a JSON object")
     return data
 
 
@@ -108,7 +108,7 @@ def guard(fn):
     def wrapper(*a, **kw):
         try:
             return fn(*a, **kw)
-        except ConsoleError as e:
+        except StudioError as e:
             return _err(e)
         except Exception as e:  # pragma: no cover - unexpected
             log.exception("[KDX-Wildcard-Studio] API error")
@@ -143,10 +143,10 @@ def post_select(store: Store, body: bytes) -> tuple[int, dict]:
     data = parse_body(body)
     cat, tpl = str(data.get("category") or ""), engine.template_name(data.get("template") or "")
     if not cat or not tpl:
-        raise ConsoleError("select needs 'category' and 'template'")
+        raise StudioError("select needs 'category' and 'template'")
     mode = data.get("mode")
     if mode is not None and mode not in engine.MODES:
-        raise ConsoleError(f"unknown mode {mode!r}")
+        raise StudioError(f"unknown mode {mode!r}")
     with store.lock:
         cfg = store.load_config()
         engine._selected(cfg, {"category": cat, "template": tpl}, "select")  # validate first
@@ -256,7 +256,7 @@ def get_gallery(query: dict, root: str | None = None, store: Store | None = None
     (a word of the name starts with nsfw, akt or sheer) are left out unless the config says show_nsfw."""
     root = root or output_dir()
     if not root:
-        raise ConsoleError("KDX Wildcard Studio: the ComfyUI output folder is not known.")
+        raise StudioError("KDX Wildcard Studio: the ComfyUI output folder is not known.")
     show = _show_nsfw(store) if store is not None else False
     res = gallery.GALLERY.scan(root, **gallery.parse_query(query))
     if not show:
@@ -270,7 +270,7 @@ def get_gallery(query: dict, root: str | None = None, store: Store | None = None
 def _builder_lib():
     lib = wildcards.library()
     if not lib.data:
-        raise ConsoleError("KDX Builder: no wildcard library found. Set the wildcard folders in the panel.")
+        raise StudioError("KDX Builder: no wildcard library found. Set the wildcard folders in the panel.")
     return lib
 
 
@@ -311,11 +311,11 @@ def get_builder_template(store: Store, query: dict) -> tuple[int, dict]:
     """A template as bubbles. A file with several lines (random alternatives) opens as one group of them."""
     name = builder.check_name(query.get("name", ""))
     if wildcards.is_excluded(name) and not _show_nsfw(store):
-        raise ConsoleError("KDX Builder: NSFW templates are hidden (NSFW switch in the panel).")
+        raise StudioError("KDX Builder: NSFW templates are hidden (NSFW switch in the panel).")
     lib = _builder_lib()
     key = engine.TEMPLATE_PREFIX + name
     if key not in lib.data:
-        raise ConsoleError(f"KDX Builder: no template {name!r}.")
+        raise StudioError(f"KDX Builder: no template {name!r}.")
     lines = builder.raw_text(lib, key).split("\n")
     text = lines[0] if len(lines) == 1 else "{" + "|".join(lines) + "}"
     note = "" if len(lines) == 1 else f"The file had {len(lines)} lines (random alternatives); they are one group now."
@@ -360,7 +360,7 @@ def _template_folder(lib, name: str) -> str:
     for d in dirs:
         if os.path.isdir(d):
             return d
-    raise ConsoleError("KDX Builder: no wildcard folder to save into.")
+    raise StudioError("KDX Builder: no wildcard folder to save into.")
 
 
 @guard
@@ -384,7 +384,7 @@ def post_builder_save(store: Store, body: bytes) -> tuple[int, dict]:
             raw = store.load_config()
             ci = engine.find_category(raw, cat)
             if ci is None:
-                raise ConsoleError(f"KDX Builder: saved, but there is no category {cat!r}.")
+                raise StudioError(f"KDX Builder: saved, but there is no category {cat!r}.")
             tpls = raw["categories"][ci]["templates"]
             if engine.find_template(raw["categories"][ci], name) is None:
                 tpls.append({"name": name, "enabled": True, "repeat": engine.DEFAULT_REPEAT})
@@ -405,15 +405,15 @@ def _keep_input(store: Store, data: dict) -> keep.Decomposition:
     if template:
         name = engine.template_name(template)
         if wildcards.is_excluded(name) and not _show_nsfw(store):
-            raise ConsoleError("KDX Keep parts: NSFW templates are hidden (NSFW switch in the panel).")
+            raise StudioError("KDX Keep parts: NSFW templates are hidden (NSFW switch in the panel).")
         text = engine.template_token(name)
     else:
         text = str(data.get("text") or "")
         if not text.strip():
-            raise ConsoleError("KDX Keep parts: no template and no prompt text to take apart.")
+            raise StudioError("KDX Keep parts: no template and no prompt text to take apart.")
     seed = data.get("seed")
     if not isinstance(seed, int) or isinstance(seed, bool):
-        raise ConsoleError("KDX Keep parts: the image has no seed, so its picks cannot be found again.")
+        raise StudioError("KDX Keep parts: the image has no seed, so its picks cannot be found again.")
     return keep.decompose(lib, text, seed)
 
 
@@ -446,11 +446,11 @@ def post_keep_build(store: Store, body: bytes) -> tuple[int, dict]:
     d = _keep_input(store, data)
     fp = data.get("fingerprint")
     if fp and fp != d.fingerprint:
-        raise ConsoleError("KDX Keep parts: the wildcard files changed since this image was taken apart. "
+        raise StudioError("KDX Keep parts: the wildcard files changed since this image was taken apart. "
                            "Open it again.")
     lib = _builder_lib()
     if not d.reliable(lib):
-        raise ConsoleError("KDX Keep parts: the picks of this prompt cannot be told apart reliably "
+        raise StudioError("KDX Keep parts: the picks of this prompt cannot be told apart reliably "
                            "(a wildcard value cuts through another one), so no part is kept.")
     locks = d.clean_locks(data.get("locks"))
     swaps = d.clean_swaps(data.get("swaps"), locks)
@@ -557,7 +557,7 @@ def _pack_roots() -> list[str]:
 def _pack_root() -> str:
     roots = _pack_roots()
     if not roots:
-        raise ConsoleError("KDX Packs: no wildcard folder to install into. Set the wildcard folders in the panel.")
+        raise StudioError("KDX Packs: no wildcard folder to install into. Set the wildcard folders in the panel.")
     return roots[0]
 
 
@@ -603,10 +603,10 @@ def _export(store: Store, body: bytes) -> dict:
     data = parse_body(body)
     names = data.get("templates")
     if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
-        raise ConsoleError("KDX Packs: templates must be a list of template names.")
+        raise StudioError("KDX Packs: templates must be a list of template names.")
     names = [engine.template_name(n) for n in names]
     if not _show_nsfw(store) and any(wildcards.is_excluded(n) for n in names):
-        raise ConsoleError("KDX Packs: NSFW templates are hidden (NSFW switch in the panel).")
+        raise StudioError("KDX Packs: NSFW templates are hidden (NSFW switch in the panel).")
     meta = data.get("meta") if isinstance(data.get("meta"), dict) else {}
     return packs.export(_builder_lib(), names, meta)
 
@@ -666,7 +666,7 @@ def post_pack_install(store: Store, data: bytes, query: dict) -> tuple[int, dict
     replace = str(query.get("replace", "")).lower() in ("1", "true", "yes")
     cat, new_cat = str(query.get("category") or ""), str(query.get("new_category") or "").strip()[:80]
     if cat and engine.find_category(store.load_config(), cat) is None:
-        raise ConsoleError(f"KDX Packs: there is no category {cat!r}.")
+        raise StudioError(f"KDX Packs: there is no category {cat!r}.")
     res = _inspect(store, data)
     if res["errors"]:
         return 400, {"ok": False, "error": "KDX Packs: " + res["errors"][0]["msg"], "errors": res["errors"]}
@@ -704,10 +704,10 @@ def post_pack_uninstall(store: Store, body: bytes) -> tuple[int, dict]:
     name = str(parse_body(body).get("name") or "")
     root = _pack_home(name)
     if root is None:
-        raise ConsoleError(f"KDX Packs: the pack {name!r} is not installed.")
+        raise StudioError(f"KDX Packs: the pack {name!r} is not installed.")
     meta = packs.read_installed(root, name) or {}
     if meta.get("nsfw") is not False and not _show_nsfw(store):
-        raise ConsoleError("KDX Packs: NSFW packs are hidden (NSFW switch in the panel).")
+        raise StudioError("KDX Packs: NSFW packs are hidden (NSFW switch in the panel).")
     res = packs.uninstall(root, name)
     gone = set(res["removed"])
     if gone:

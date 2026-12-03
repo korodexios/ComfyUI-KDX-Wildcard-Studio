@@ -77,7 +77,7 @@ the fingerprint only depends on the pin, so an identical pinned prompt is served
 
 ## Files
 
-Stored in ComfyUI's user directory (`folder_paths.get_user_directory()`), folder `kdx_wildcard_studio/` (before 0.7.13 `kdx_console/`, moved there automatically on the first start):
+Stored in ComfyUI's user directory (`folder_paths.get_user_directory()`), folder `kdx_wildcard_studio/` (before 0.7.13 `kdx_wildcard_studio/`, moved there automatically on the first start):
 
 - `config.json` — written by the panel / REST (categories, templates, mode, LLM switch)
 - `state.json` — written by the node (cursor, run count, next seed, last used state)

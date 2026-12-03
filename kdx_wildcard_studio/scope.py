@@ -17,7 +17,7 @@ import json
 import re
 from dataclasses import dataclass, field
 
-from .engine import DEFAULT_CHANNEL, ConsoleError, find_category, find_template
+from .engine import DEFAULT_CHANNEL, StudioError, find_category, find_template
 
 _CHANNEL_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
@@ -43,15 +43,15 @@ def parse(text) -> Scope:
         try:
             data = json.loads(s)
         except ValueError as e:
-            raise ConsoleError(f"KDX Wildcard Studio: the workflow settings (scope) are not valid JSON: {e}") from None
+            raise StudioError(f"KDX Wildcard Studio: the workflow settings (scope) are not valid JSON: {e}") from None
     if not isinstance(data, dict):
-        raise ConsoleError("KDX Wildcard Studio: the workflow settings (scope) must be a JSON object.")
+        raise StudioError("KDX Wildcard Studio: the workflow settings (scope) must be a JSON object.")
     ch = str(data.get("channel") or DEFAULT_CHANNEL)
     if not _CHANNEL_RE.match(ch):
-        raise ConsoleError(f"KDX Wildcard Studio: invalid counter name {ch!r} in the workflow settings.")
+        raise StudioError(f"KDX Wildcard Studio: invalid counter name {ch!r} in the workflow settings.")
     raw = data.get("set") or {}
     if not isinstance(raw, dict):
-        raise ConsoleError("KDX Wildcard Studio: 'set' in the workflow settings must be an object.")
+        raise StudioError("KDX Wildcard Studio: 'set' in the workflow settings must be an object.")
     return Scope(channel=ch, set={str(k).strip(): bool(v) for k, v in raw.items() if str(k).strip()})
 
 

@@ -5,15 +5,15 @@ import json
 import pytest
 from _helpers import SeqSeeds, cfg, fake_expand
 
-from kdx_console import api
-from kdx_console import scope as scope_mod
-from kdx_console.engine import ConsoleError
-from kdx_console.store import Store
+from kdx_wildcard_studio import api
+from kdx_wildcard_studio import scope as scope_mod
+from kdx_wildcard_studio.engine import StudioError
+from kdx_wildcard_studio.store import Store
 
 
 @pytest.fixture
 def store(tmp_path):
-    s = Store(str(tmp_path / "kdx_console"), seed_fn=SeqSeeds())
+    s = Store(str(tmp_path / "kdx_wildcard_studio"), seed_fn=SeqSeeds())
     s.save_config(cfg(("a", [("x", 1), ("y", 1)]), ("b", [("z", 1), ("w", 1, False)])))
     return s
 
@@ -28,7 +28,7 @@ def test_parse_empty_is_shared():
 
 @pytest.mark.parametrize("bad", ["{", "[1]", '{"channel": "a b"}', '{"set": [1]}'])
 def test_parse_rejects_bad_scope(bad):
-    with pytest.raises(ConsoleError):
+    with pytest.raises(StudioError):
         scope_mod.parse(bad)
 
 

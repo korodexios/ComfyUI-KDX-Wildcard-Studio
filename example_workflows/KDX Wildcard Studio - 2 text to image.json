@@ -23,10 +23,10 @@
       "title": "Read me",
       "properties": {},
       "widgets_values": [
-        "## KDX Wildcard Studio – 2. Text to image\n\n`prompt` from the console goes straight into CLIP Text Encode. Pick your own checkpoint in **Load Checkpoint**.\n\n- Every image moves the counter; after `repeat` images the next enabled template follows.\n- After the last template of a category, its **on_end** decides: next category, loop, or stop.\n- Drag a generated image back into ComfyUI: the node shows 📌 and repeats the exact same prompt (counter paused). **Clear pin** returns to the plan.\n- For an identical *image*, set the KSampler seed to **fixed** as well."
+        "## KDX Wildcard Studio – 2. Text to image\n\n`prompt` from the Studio goes straight into CLIP Text Encode. Pick your own checkpoint in **Load Checkpoint**.\n\n- Every image moves the counter; after `repeat` images the next enabled template follows.\n- After the last template of a category, its **on_end** decides: next category, loop, or stop.\n- Drag a generated image back into ComfyUI: the node shows 📌 and repeats the exact same prompt (counter paused). **Clear pin** returns to the plan.\n- For an identical *image*, set the KSampler seed to **fixed** as well."
       ],
       "widgets_values_named": {
-        "text": "## KDX Wildcard Studio – 2. Text to image\n\n`prompt` from the console goes straight into CLIP Text Encode. Pick your own checkpoint in **Load Checkpoint**.\n\n- Every image moves the counter; after `repeat` images the next enabled template follows.\n- After the last template of a category, its **on_end** decides: next category, loop, or stop.\n- Drag a generated image back into ComfyUI: the node shows 📌 and repeats the exact same prompt (counter paused). **Clear pin** returns to the plan.\n- For an identical *image*, set the KSampler seed to **fixed** as well."
+        "text": "## KDX Wildcard Studio – 2. Text to image\n\n`prompt` from the Studio goes straight into CLIP Text Encode. Pick your own checkpoint in **Load Checkpoint**.\n\n- Every image moves the counter; after `repeat` images the next enabled template follows.\n- After the last template of a category, its **on_end** decides: next category, loop, or stop.\n- Drag a generated image back into ComfyUI: the node shows 📌 and repeats the exact same prompt (counter paused). **Clear pin** returns to the plan.\n- For an identical *image*, set the KSampler seed to **fixed** as well."
       },
       "color": "#432",
       "bgcolor": "#653"
@@ -101,7 +101,7 @@
     },
     {
       "id": 3,
-      "type": "KDX_Console",
+      "type": "KDX_Wildcard_Studio",
       "pos": [
         0,
         160
@@ -190,7 +190,7 @@
         },
         "cnr_id": "comfyui_fearnworksnodes",
         "ver": "0.1.2",
-        "Node name for S&R": "KDX_Console"
+        "Node name for S&R": "KDX_Wildcard_Studio"
       },
       "widgets_values": [
         "",
@@ -198,7 +198,7 @@
       ],
       "widgets_values_named": {
         "pin": "",
-        "kdx_console_ui": ""
+        "kdx_wildcard_studio_ui": ""
       }
     },
     {
@@ -619,10 +619,10 @@
         "Node name for S&R": "SaveImage"
       },
       "widgets_values": [
-        "KDX_Console"
+        "KDX_Wildcard_Studio"
       ],
       "widgets_values_named": {
-        "filename_prefix": "KDX_Console"
+        "filename_prefix": "KDX_Wildcard_Studio"
       }
     }
   ],

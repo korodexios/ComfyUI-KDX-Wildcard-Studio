@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.18 - 2026-12-03
+
+### Breaking changes
+The rename to KDX Wildcard Studio is now complete; no old "console" names are left and nothing old is kept working.
+- Node ids: `KDX_Wildcard_Studio`, `KDX_Wildcard_Studio_Filename`. Replace the nodes in saved workflows.
+- REST routes and events: `/kdx_wildcard_studio/…`, `kdx_wildcard_studio.*`.
+- Image metadata chunk: `kdx_wildcard_studio`. The gallery does not read images saved by older versions.
+- Removed: the one-time move of the old data folder, and reading KDX LLM's old `system_prompts.json`.
+
 ## 0.7.17 - 2026-12-03
 
 ### Removed

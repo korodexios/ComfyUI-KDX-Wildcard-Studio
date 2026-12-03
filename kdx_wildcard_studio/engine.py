@@ -49,11 +49,11 @@ _KEY_RE = re.compile(r"[^a-z0-9_\-]+")
 SeedFn = Callable[[], int]
 
 
-class ConsoleError(Exception):
+class StudioError(Exception):
     """A user-facing problem (shown in the ComfyUI error dialog / panel as is)."""
 
 
-class ConsoleFinished(ConsoleError):
+class StudioFinished(StudioError):
     """A category with on_end = stop has rendered everything. Not a fault: the node blocks the run
     quietly and shows this message instead of an error."""
 
@@ -344,10 +344,10 @@ def locate(cfg: dict, ch: dict) -> tuple[int, int, int]:
     * a disabled item at the cursor is skipped forward: next enabled template in the
       same category (wrapping inside it when the category loops), else the next
       enabled category
-    * raises ConsoleError when nothing is enabled"""
+    * raises StudioError when nothing is enabled"""
     cats = cfg["categories"]
     if not any_enabled(cfg):
-        raise ConsoleError(NOTHING_ENABLED)
+        raise StudioError(NOTHING_ENABLED)
     done = int(ch.get("done") or 0)
 
     ci = find_category(cfg, ch.get("category")) if ch.get("category") else None
@@ -477,13 +477,13 @@ class Pin:
             try:
                 data = json.loads(s)
             except ValueError as e:
-                raise ConsoleError(f"KDX Wildcard Studio: invalid 'pin' ({e}). Clear the pin to return to normal mode.") from e
+                raise StudioError(f"KDX Wildcard Studio: invalid 'pin' ({e}). Clear the pin to return to normal mode.") from e
         if not isinstance(data, dict):
-            raise ConsoleError("KDX Wildcard Studio: 'pin' must be a JSON object.")
+            raise StudioError("KDX Wildcard Studio: 'pin' must be a JSON object.")
         tpl = template_name(data.get("template", ""))
         seed = _int(data.get("seed"), None, 0, SEED_MAX)
         if not tpl or seed is None:
-            raise ConsoleError("KDX Wildcard Studio: 'pin' needs 'template' and 'seed'.")
+            raise StudioError("KDX Wildcard Studio: 'pin' needs 'template' and 'seed'.")
         sp = data.get("system_prompt")
         return cls(
             template=tpl,
@@ -504,13 +504,13 @@ class Pin:
 
 def _selected(cfg: dict, select: dict | None, what: str) -> tuple[int, int]:
     if not select:
-        raise ConsoleError(f"KDX Wildcard Studio: {what} mode needs a selected template (select=category.template).")
+        raise StudioError(f"KDX Wildcard Studio: {what} mode needs a selected template (select=category.template).")
     ci = find_category(cfg, select.get("category"))
     if ci is None:
-        raise ConsoleError(f"KDX Wildcard Studio: selected category {select.get('category')!r} does not exist.")
+        raise StudioError(f"KDX Wildcard Studio: selected category {select.get('category')!r} does not exist.")
     ti = find_template(cfg["categories"][ci], template_name(select.get("template")))
     if ti is None:
-        raise ConsoleError(
+        raise StudioError(
             f"KDX Wildcard Studio: template {select.get('template')!r} is not in category {select.get('category')!r}."
         )
     return ci, ti
@@ -533,7 +533,7 @@ def plan(cfg: dict, state: dict, *, channel: str = DEFAULT_CHANNEL, mode: str | 
             ci, ti = _selected(cfg, sel, "pin")
             pseed = seed if seed is not None else cfg.get("pin_seed")
             if pseed is None:
-                raise ConsoleError("KDX Wildcard Studio: pin mode needs a seed (pin_seed in the panel or seed= in overrides).")
+                raise StudioError("KDX Wildcard Studio: pin mode needs a seed (pin_seed in the panel or seed= in overrides).")
             cat = cfg["categories"][ci]
             pin = Pin(template=cat["templates"][ti]["name"], seed=int(pseed), category=cat["key"],
                       system_prompt=cat["system_prompt"])
@@ -553,7 +553,7 @@ def plan(cfg: dict, state: dict, *, channel: str = DEFAULT_CHANNEL, mode: str | 
                     cursor=(ci, ti))
 
     if ch.get("stopped"):
-        raise ConsoleFinished(ch.get("message") or "KDX Wildcard Studio: finished (on_end = stop). Press Skip or Reset.")
+        raise StudioFinished(ch.get("message") or "KDX Wildcard Studio: finished (on_end = stop). Press Skip or Reset.")
     ci, ti, done = locate(cfg, ch)
     cat = cfg["categories"][ci]
     tpl = cat["templates"][ti]
@@ -628,7 +628,7 @@ def preview(cfg: dict, state: dict, *, count: int = 5, channel: str = DEFAULT_CH
     for i in range(max(1, count)):
         try:
             p = plan(cfg, st, channel=channel, mode=mode, select=select, seed=seed, pin=pin)
-        except ConsoleError as e:
+        except StudioError as e:
             error = str(e)
             break
         d = p.to_dict()

@@ -32,7 +32,7 @@
 
 Connect `prompt` → Chat `prompt`, `system_prompt` → Chat `system_prompt` and `llm_enabled` → Chat `llm_enabled`,
 then use the Chat's `response` as the final prompt. With the LLM pill off (or `llm=off` in `overrides`) Chat makes
-no LLM call and `response` is the console prompt unchanged; with it on, Chat rewrites the prompt. No Switch node
+no LLM call and `response` is the Studio prompt unchanged; with it on, Chat rewrites the prompt. No Switch node
 needed. The same `llm_enabled` wire can drive other switches too.
 
 ### Naming the image files: KDX Filename

@@ -8,30 +8,30 @@ import sys
 import pytest
 from _helpers import ROOT, SeqSeeds, cfg, fake_expand
 
-from kdx_console import api, embed, importer, nodes, profiles, wildcards
-from kdx_console.engine import ConsoleError
-from kdx_console.store import Store
+from kdx_wildcard_studio import api, embed, importer, nodes, profiles, wildcards
+from kdx_wildcard_studio.engine import StudioError
+from kdx_wildcard_studio.store import Store
 
 
 @pytest.fixture
 def store(tmp_path, monkeypatch):
-    s = Store(str(tmp_path / "kdx_console"), seed_fn=SeqSeeds())
+    s = Store(str(tmp_path / "kdx_wildcard_studio"), seed_fn=SeqSeeds())
     s.save_config(cfg(("a", [("x", 2), ("y", 1)]), ("b", [("z", 1)])))
     monkeypatch.setattr(nodes, "_STORE", s)
     monkeypatch.setattr(wildcards, "expand", fake_expand)
-    prompts = tmp_path / "system_prompts.json"
-    prompts.write_text(json.dumps({"version": 1, "prompts": {"sp_a": {"prompt": "SYS A"}}}), encoding="utf-8")
+    (tmp_path / "system_prompts").mkdir()
+    (tmp_path / "system_prompts" / "sp_a.md").write_text("SYS A", encoding="utf-8")
     monkeypatch.setattr(profiles, "_user_base", lambda: str(tmp_path))
     return s
 
 
 def workflow(uid=7, widgets=None):
     return {"workflow": {"nodes": [{"id": 3, "type": "Other", "widgets_values": ["keep"]},
-                                   {"id": uid, "type": "KDX_Console", "widgets_values": widgets or [""]}]}}
+                                   {"id": uid, "type": "KDX_Wildcard_Studio", "widgets_values": widgets or [""]}]}}
 
 
 def run_node(**kw):
-    return nodes.KDX_Console().run(**kw)
+    return nodes.KDX_Wildcard_Studio().run(**kw)
 
 
 # ---------------------------------------------------------------- node
@@ -39,12 +39,12 @@ def run_node(**kw):
 def test_node_outputs_and_types(store):
     out = run_node(pin="", unique_id="7", extra_pnginfo=workflow())
     res = out["result"]
-    assert len(res) == len(nodes.KDX_Console.RETURN_TYPES) == len(nodes.KDX_Console.RETURN_NAMES)
+    assert len(res) == len(nodes.KDX_Wildcard_Studio.RETURN_TYPES) == len(nodes.KDX_Wildcard_Studio.RETURN_NAMES)
     prompt, sp, cat, tpl, idx, left, llm, state_json = res
     assert (prompt, sp, cat, tpl, idx, left, llm) == (f"T:x#{json.loads(state_json)['seed']}", "", "a", "x", 1, 1,
                                                        False)
-    assert "*" not in nodes.KDX_Console.RETURN_TYPES
-    assert "A › x · 1/2" in out["ui"]["kdx_console"][0]["summary"]
+    assert "*" not in nodes.KDX_Wildcard_Studio.RETURN_TYPES
+    assert "A › x · 1/2" in out["ui"]["kdx_wildcard_studio"][0]["summary"]
 
 
 def test_node_llm_enabled_outputs_system_prompt(store):
@@ -56,7 +56,7 @@ def test_node_llm_enabled_outputs_system_prompt(store):
 
 
 def test_llm_enabled_output_follows_panel_and_overrides(store):
-    assert nodes.KDX_Console.RETURN_NAMES == ("prompt", "system_prompt", "category", "template", "index",
+    assert nodes.KDX_Wildcard_Studio.RETURN_NAMES == ("prompt", "system_prompt", "category", "template", "index",
                                               "repeat_left", "llm_enabled", "state_json")
     raw = store.load_config()
     raw["llm_enabled"] = True
@@ -70,17 +70,17 @@ def test_unknown_profile_is_clear_error_and_no_advance(store):
     raw["llm_enabled"] = True
     raw["categories"][0]["system_prompt"] = "missing"
     store.save_config(raw)
-    with pytest.raises(ConsoleError, match="missing"):
+    with pytest.raises(StudioError, match="missing"):
         run_node(pin="")
     assert store.load_state()["channels"]["main"]["runs"] == 0
 
 
 def test_is_changed_differs_per_run_never_nan(store):
-    a = nodes.KDX_Console.IS_CHANGED(pin="", overrides=None)
+    a = nodes.KDX_Wildcard_Studio.IS_CHANGED(pin="", overrides=None)
     run_node(pin="")
-    b = nodes.KDX_Console.IS_CHANGED(pin="", overrides=None)
+    b = nodes.KDX_Wildcard_Studio.IS_CHANGED(pin="", overrides=None)
     assert a != b and "nan" not in (a + b).lower()
-    assert nodes.KDX_Console.IS_CHANGED(pin="", overrides="bad").startswith(("error:", ""))
+    assert nodes.KDX_Wildcard_Studio.IS_CHANGED(pin="", overrides="bad").startswith(("error:", ""))
 
 
 def test_overrides_via_wire(store):
@@ -95,14 +95,14 @@ def test_pin_roundtrip_through_image_metadata(store):
     first = run_node(pin="", unique_id="7", extra_pnginfo=info)["result"]
     pin_json = info["workflow"]["nodes"][1]["widgets_values"][0]
     assert info["workflow"]["nodes"][0]["widgets_values"] == ["keep"]
-    assert info["kdx_console"]["template"] == "x"
+    assert info["kdx_wildcard_studio"]["template"] == "x"
     run_node(pin="")  # counter moves on meanwhile
     again = run_node(pin=pin_json)["result"]
     assert again[0] == first[0] and again[3] == first[3] and again[4] == first[4]
 
 
 def test_input_contract_is_stable():
-    it = nodes.KDX_Console.INPUT_TYPES()
+    it = nodes.KDX_Wildcard_Studio.INPUT_TYPES()
     assert list(it["required"]) == ["pin"]
     # widgets_values are positional: [pin, scope, user_text, use_user_text, user_system_prompt]; new at the end
     assert list(it["optional"]) == ["overrides", "scope", "user_prompt", "user_text", "use_user_text",
@@ -119,11 +119,11 @@ def test_user_prompt_socket_replaces_template_and_keeps_counter(store):
     prompt, sp, cat, tpl, idx, left, llm, used = out["result"]
     assert (prompt, sp, cat, tpl, llm) == ("a red fox in snow", "", "user", "user_prompt", False)
     assert store.load_state()["channels"]["main"]["runs"] == 0
-    assert info["kdx_console"]["prompt"] == "a red fox in snow"
+    assert info["kdx_wildcard_studio"]["prompt"] == "a red fox in snow"
     assert json.loads(info["workflow"]["nodes"][1]["widgets_values"][0])["user"] is True
 
 
-def test_user_prompt_empty_or_missing_uses_console(store):
+def test_user_prompt_empty_or_missing_uses_templates(store):
     assert run_node(pin="", user_prompt="   ")["result"][3] == "x"
     assert run_node(pin="", user_prompt=None)["result"][3] == "x"  # muted / bypassed source sends nothing
 
@@ -140,15 +140,15 @@ def test_user_prompt_wildcards_and_pin_from_image(store):
     assert first.startswith("__a__ x#")  # went through the expander with a seed
     pin_json = info["workflow"]["nodes"][1]["widgets_values"][0]
     assert run_node(pin=pin_json, user_prompt="__a__ x")["result"][0] == first
-    # the image came from user text, the text is gone now: a normal Console run, no error
+    # the image came from user text, the text is gone now: a normal template run, no error
     assert run_node(pin=pin_json)["result"][3] == "x"
 
 
 def test_is_changed_with_user_prompt(store):
-    a = nodes.KDX_Console.IS_CHANGED(pin="", user_prompt="plain")
-    assert a == nodes.KDX_Console.IS_CHANGED(pin="", user_prompt="plain")
-    assert a != nodes.KDX_Console.IS_CHANGED(pin="", user_prompt="other")
-    assert nodes.KDX_Console.IS_CHANGED(pin="", user_prompt="{a|b}") != nodes.KDX_Console.IS_CHANGED(
+    a = nodes.KDX_Wildcard_Studio.IS_CHANGED(pin="", user_prompt="plain")
+    assert a == nodes.KDX_Wildcard_Studio.IS_CHANGED(pin="", user_prompt="plain")
+    assert a != nodes.KDX_Wildcard_Studio.IS_CHANGED(pin="", user_prompt="other")
+    assert nodes.KDX_Wildcard_Studio.IS_CHANGED(pin="", user_prompt="{a|b}") != nodes.KDX_Wildcard_Studio.IS_CHANGED(
         pin="", user_prompt="{a|b}")
 
 
@@ -157,10 +157,10 @@ def test_is_changed_with_user_prompt(store):
 def test_embed_skips_subgraph_and_other_types():
     info = workflow(uid=5)
     assert embed.embed(info, "12:5", "{}", {"t": 1}) is False
-    assert info["kdx_console"] == {"t": 1}
+    assert info["kdx_wildcard_studio"] == {"t": 1}
     assert embed.embed(workflow(uid=9), "3", "{}", {}) is False  # id 3 is "Other"
     assert embed.embed(None, "7", "{}", {}) is False
-    d = {"workflow": {"nodes": [{"id": 7, "type": "KDX_Console", "widgets_values": {"pin": ""}}]}}
+    d = {"workflow": {"nodes": [{"id": 7, "type": "KDX_Wildcard_Studio", "widgets_values": {"pin": ""}}]}}
     assert embed.embed(d, 7, "P", {}) and d["workflow"]["nodes"][0]["widgets_values"]["pin"] == "P"
 
 
@@ -176,7 +176,7 @@ def test_import_groups_by_folder_and_keeps_settings():
     base = {"schema_version": 1, "categories": [
         {"key": "templates", "name": "Moje", "on_end": "loop",
          "templates": [{"name": "portrait", "repeat": 4, "enabled": False}, {"name": "gone", "repeat": 1}]}]}
-    from kdx_console import engine
+    from kdx_wildcard_studio import engine
     c, _ = engine.normalize_config(base)
     new, rep = importer.merge(c, ["portrait", "selfie", "art/cubism", "art/illustration"])
     cats = {x["key"]: x for x in new["categories"]}
@@ -235,12 +235,12 @@ def test_profiles_names(store):
 
 
 def test_events_via_listener(store):
-    from kdx_console import routes
+    from kdx_wildcard_studio import routes
 
     sent = []
     store.listeners.append(routes.make_listener(lambda ev, data: sent.append((ev, data))))
     store.run(fake_expand)
-    assert [e for e, _ in sent] == ["kdx_console.state", "kdx_console.run"]
+    assert [e for e, _ in sent] == ["kdx_wildcard_studio.state", "kdx_wildcard_studio.run"]
     assert sent[0][1]["state"]["runs"] == 1
 
 
@@ -257,7 +257,7 @@ def test_comfyui_style_import():
     finally:
         sys.modules.pop(name, None)
     assert module.WEB_DIRECTORY == "./web"
-    assert set(module.NODE_CLASS_MAPPINGS) == set(module.NODE_DISPLAY_NAME_MAPPINGS) == {"KDX_Console", "KDX_Console_Filename"}
+    assert set(module.NODE_CLASS_MAPPINGS) == set(module.NODE_DISPLAY_NAME_MAPPINGS) == {"KDX_Wildcard_Studio", "KDX_Wildcard_Studio_Filename"}
 
 
 def test_profiles_from_prompt_files(tmp_path, monkeypatch):
@@ -267,14 +267,10 @@ def test_profiles_from_prompt_files(tmp_path, monkeypatch):
     (folder / "writer.md").write_bytes(wild.encode("utf-8"))
     (folder / "plain.txt").write_text("plain", encoding="utf-8")
     (folder / ".descriptions.json").write_text("{ broken", encoding="utf-8")
-    legacy = tmp_path / "kdx_llm" / "system_prompts.json"
-    legacy.write_text(json.dumps({"prompts": {"writer": {"prompt": "OLD"}, "only_json": {"prompt": "J"}}}),
-                      encoding="utf-8")
     monkeypatch.setattr(profiles, "_user_base", lambda: str(tmp_path / "kdx_llm"))
-    assert profiles.names() == ["only_json", "plain", "writer"]
-    assert profiles.resolve("writer") == wild  # the file wins over the old JSON
-    assert profiles.resolve("only_json") == "J"
-    with pytest.raises(ConsoleError, match="not found"):
+    assert profiles.names() == ["plain", "writer"]
+    assert profiles.resolve("writer") == wild
+    with pytest.raises(StudioError, match="not found"):
         profiles.resolve("nope")
 
 
@@ -290,7 +286,7 @@ def test_queued_picks_each_keep_their_template(store):
 def test_import_excluded_template_with_file_is_not_missing_nor_pruned():
     base = {"schema_version": 1, "categories": [
         {"key": "templates", "name": "T", "templates": [{"name": "portrait"}, {"name": "nsfw_x"}, {"name": "gone"}]}]}
-    from kdx_console import engine
+    from kdx_wildcard_studio import engine
     c, _ = engine.normalize_config(base)
     _, rep = importer.merge(c, ["portrait"], existing=["portrait", "nsfw_x"])
     assert rep["missing"] == ["templates.gone"] and rep["added"] == []
@@ -315,8 +311,8 @@ def test_finished_category_blocks_quietly_instead_of_failing(store, monkeypatch)
     blocker = object()
     monkeypatch.setattr(nodes, "_blocker", lambda: blocker)
     out = run_node()
-    assert out["result"] == tuple(blocker for _ in nodes.KDX_Console.RETURN_TYPES)
-    ui = out["ui"]["kdx_console"][0]
+    assert out["result"] == tuple(blocker for _ in nodes.KDX_Wildcard_Studio.RETURN_TYPES)
+    ui = out["ui"]["kdx_wildcard_studio"][0]
     assert ui["finished"] is True and "is finished (on_end = stop)" in ui["summary"]
     assert any(kind == "finished" and "is finished" in p["message"] for kind, p in events)
     assert store.load_state()["channels"]["main"]["stopped"] is True  # nothing was committed
@@ -326,7 +322,7 @@ def test_finished_without_blocker_support_raises_readable_error(store, monkeypat
     store.save_config(cfg(("a", [("x", 1)], "stop"), ("b", [("z", 1)])))
     run_node()
     monkeypatch.setattr(nodes, "_blocker", lambda: None)
-    with pytest.raises(ConsoleError, match="is finished"):
+    with pytest.raises(StudioError, match="is finished"):
         run_node()
 
 
@@ -337,7 +333,7 @@ def _llm_on(store):
 
 
 def test_user_system_prompt_combo_lists_profiles(store):
-    options, meta = nodes.KDX_Console.INPUT_TYPES()["optional"]["user_system_prompt"]
+    options, meta = nodes.KDX_Wildcard_Studio.INPUT_TYPES()["optional"]["user_system_prompt"]
     assert options == [nodes.NO_PROFILE, "sp_a"]
     assert meta["default"] == nodes.NO_PROFILE
 
@@ -349,7 +345,7 @@ def test_user_prompt_with_llm_on_sends_chosen_system_prompt(store):
     assert (res[0], res[1], res[6]) == ("typed", "SYS A", True)
     used = json.loads(res[7])
     assert (used["system_prompt"], used["llm_enabled"]) == ("sp_a", True)
-    assert " · LLM" in out["ui"]["kdx_console"][0]["summary"]
+    assert " · LLM" in out["ui"]["kdx_wildcard_studio"][0]["summary"]
     assert store.load_state()["channels"].get("main", {}).get("runs", 0) == 0  # counter waits
     res = run_node(pin="", user_prompt="wired", user_system_prompt=nodes.NO_PROFILE)["result"]
     assert (res[1], res[6]) == ("", True)
@@ -366,16 +362,16 @@ def test_user_prompt_llm_follows_panel_and_overrides(store):
 
 
 def test_user_prompt_missing_profile_only_matters_with_llm_on(store):
-    assert nodes.KDX_Console.VALIDATE_INPUTS(user_system_prompt="gone") is True
+    assert nodes.KDX_Wildcard_Studio.VALIDATE_INPUTS(user_system_prompt="gone") is True
     assert run_node(pin="", user_prompt="p", user_system_prompt="gone")["result"][6] is False
     _llm_on(store)
-    with pytest.raises(ConsoleError, match="gone"):
+    with pytest.raises(StudioError, match="gone"):
         run_node(pin="", user_prompt="p", user_system_prompt="gone")
 
 
 def test_is_changed_with_user_prompt_follows_llm_and_profile(store):
     def key(**kw):
-        return nodes.KDX_Console.IS_CHANGED(pin="", user_prompt="plain", **kw)
+        return nodes.KDX_Wildcard_Studio.IS_CHANGED(pin="", user_prompt="plain", **kw)
 
     off = key(user_system_prompt="sp_a")
     assert off == key(user_system_prompt=nodes.NO_PROFILE)  # nothing is sent while LLM is off

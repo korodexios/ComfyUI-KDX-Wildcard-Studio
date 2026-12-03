@@ -7,10 +7,10 @@ that per-prompt copy of the workflow — never the live graph or ``node.properti
 
 from __future__ import annotations
 
-NODE_TYPE = "KDX_Console"
+NODE_TYPE = "KDX_Wildcard_Studio"
 PIN_WIDGET = "pin"
 PIN_WIDGET_INDEX = 0  # position of ``pin`` in widgets_values (first widget; never reorder)
-META_KEY = "kdx_console"
+META_KEY = "kdx_wildcard_studio"
 
 
 def _set_pin(node: dict, pin_json: str) -> bool:
@@ -25,10 +25,10 @@ def _set_pin(node: dict, pin_json: str) -> bool:
 
 
 def embed(extra_pnginfo, unique_id, pin_json: str, used: dict) -> bool:
-    """Store ``used`` under ``kdx_console`` and put ``pin_json`` into our node's ``pin`` widget
+    """Store ``used`` under ``kdx_wildcard_studio`` and put ``pin_json`` into our node's ``pin`` widget
     in the workflow. Returns True when the workflow node was found and updated.
 
-    Nodes inside subgraphs (unique_id ``"12:5"``) only get the ``kdx_console`` chunk: a
+    Nodes inside subgraphs (unique_id ``"12:5"``) only get the ``kdx_wildcard_studio`` chunk: a
     subgraph definition is shared by all its instances, so pinning it would pin all of them."""
     if not isinstance(extra_pnginfo, dict):
         return False

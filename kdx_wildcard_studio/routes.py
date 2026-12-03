@@ -1,9 +1,9 @@
 """aiohttp wiring for api.py + server->client events. Registered only inside ComfyUI.
 
 Events (``PromptServer.send_sync``; the panel listens, it never polls):
-  * ``kdx_console.state`` — full snapshot after any config/state change
-  * ``kdx_console.run``   — ``{"used": {...}}`` after each successful run
-  * ``kdx_console.finished`` — ``{"message": ...}`` when a run was skipped because the category is done
+  * ``kdx_wildcard_studio.state`` — full snapshot after any config/state change
+  * ``kdx_wildcard_studio.run``   — ``{"used": {...}}`` after each successful run
+  * ``kdx_wildcard_studio.finished`` — ``{"message": ...}`` when a run was skipped because the category is done
 """
 
 from __future__ import annotations
@@ -25,9 +25,9 @@ def make_listener(send):
         if kind in ("state", "config"):
             send(api.EVENT, api.snapshot(store))
         elif kind == "run":
-            send("kdx_console.run", payload)
+            send("kdx_wildcard_studio.run", payload)
         elif kind == "finished":
-            send("kdx_console.finished", payload)
+            send("kdx_wildcard_studio.finished", payload)
 
     return listener
 
@@ -63,48 +63,48 @@ def register() -> bool:
                     break
             return bytes(buf)
 
-        @routes.get("/kdx_console/state")
-        async def kdx_console_state(request):
+        @routes.get("/kdx_wildcard_studio/state")
+        async def kdx_wildcard_studio_state(request):
             return reply(api.get_state(store, dict(request.query)))
 
-        @routes.get("/kdx_console/config")
-        async def kdx_console_get_config(request):
+        @routes.get("/kdx_wildcard_studio/config")
+        async def kdx_wildcard_studio_get_config(request):
             return reply(api.get_config(store))
 
-        @routes.post("/kdx_console/config")
-        async def kdx_console_post_config(request):
+        @routes.post("/kdx_wildcard_studio/config")
+        async def kdx_wildcard_studio_post_config(request):
             return reply(api.post_config(store, await body(request)))
 
-        @routes.post("/kdx_console/select")
-        async def kdx_console_select(request):
+        @routes.post("/kdx_wildcard_studio/select")
+        async def kdx_wildcard_studio_select(request):
             return reply(api.post_select(store, await body(request)))
 
-        @routes.post("/kdx_console/reset")
-        async def kdx_console_reset(request):
+        @routes.post("/kdx_wildcard_studio/reset")
+        async def kdx_wildcard_studio_reset(request):
             return reply(api.post_reset(store, await body(request)))
 
-        @routes.post("/kdx_console/skip")
-        async def kdx_console_skip(request):
+        @routes.post("/kdx_wildcard_studio/skip")
+        async def kdx_wildcard_studio_skip(request):
             return reply(api.post_skip(store, await body(request)))
 
-        @routes.get("/kdx_console/preview")
-        async def kdx_console_preview(request):
+        @routes.get("/kdx_wildcard_studio/preview")
+        async def kdx_wildcard_studio_preview(request):
             return reply(api.get_preview(store, dict(request.query)))
 
-        @routes.get("/kdx_console/templates")
-        async def kdx_console_templates(request):
+        @routes.get("/kdx_wildcard_studio/templates")
+        async def kdx_wildcard_studio_templates(request):
             return reply(api.get_templates(store))
 
-        @routes.post("/kdx_console/import")
-        async def kdx_console_import(request):
+        @routes.post("/kdx_wildcard_studio/import")
+        async def kdx_wildcard_studio_import(request):
             return reply(api.post_import(store, await body(request)))
 
-        @routes.get("/kdx_console/profiles")
-        async def kdx_console_profiles(request):
+        @routes.get("/kdx_wildcard_studio/profiles")
+        async def kdx_wildcard_studio_profiles(request):
             return reply(api.get_profiles(store))
 
-        @routes.get("/kdx_console/gallery")
-        async def kdx_console_gallery(request):
+        @routes.get("/kdx_wildcard_studio/gallery")
+        async def kdx_wildcard_studio_gallery(request):
             # reading many PNG headers is file I/O: keep it off the event loop
             loop = asyncio.get_running_loop()
             return reply(await loop.run_in_executor(None, api.get_gallery, dict(request.query), None, store))
@@ -112,79 +112,79 @@ def register() -> bool:
         async def run(fn, *a):
             return reply(await asyncio.get_running_loop().run_in_executor(None, fn, *a))
 
-        @routes.get("/kdx_console/builder")
-        async def kdx_console_builder(request):
+        @routes.get("/kdx_wildcard_studio/builder")
+        async def kdx_wildcard_studio_builder(request):
             return await run(api.get_builder, store)
 
-        @routes.get("/kdx_console/builder/pool")
-        async def kdx_console_builder_pool(request):
+        @routes.get("/kdx_wildcard_studio/builder/pool")
+        async def kdx_wildcard_studio_builder_pool(request):
             return await run(api.get_builder_pool, store, dict(request.query))
 
-        @routes.get("/kdx_console/builder/template")
-        async def kdx_console_builder_template(request):
+        @routes.get("/kdx_wildcard_studio/builder/template")
+        async def kdx_wildcard_studio_builder_template(request):
             return await run(api.get_builder_template, store, dict(request.query))
 
-        @routes.post("/kdx_console/builder/parse")
-        async def kdx_console_builder_parse(request):
+        @routes.post("/kdx_wildcard_studio/builder/parse")
+        async def kdx_wildcard_studio_builder_parse(request):
             return await run(api.post_builder_parse, store, await body(request))
 
-        @routes.post("/kdx_console/builder/preview")
-        async def kdx_console_builder_preview(request):
+        @routes.post("/kdx_wildcard_studio/builder/preview")
+        async def kdx_wildcard_studio_builder_preview(request):
             return await run(api.post_builder_preview, store, await body(request))
 
-        @routes.post("/kdx_console/builder/save")
-        async def kdx_console_builder_save(request):
+        @routes.post("/kdx_wildcard_studio/builder/save")
+        async def kdx_wildcard_studio_builder_save(request):
             return await run(api.post_builder_save, store, await body(request))
 
-        @routes.post("/kdx_console/keep")
-        async def kdx_console_keep(request):
+        @routes.post("/kdx_wildcard_studio/keep")
+        async def kdx_wildcard_studio_keep(request):
             return await run(api.post_keep, store, await body(request))
 
-        @routes.post("/kdx_console/keep/build")
-        async def kdx_console_keep_build(request):
+        @routes.post("/kdx_wildcard_studio/keep/build")
+        async def kdx_wildcard_studio_keep_build(request):
             return await run(api.post_keep_build, store, await body(request))
 
-        @routes.get("/kdx_console/builder/pool/edit")
-        async def kdx_console_pool_edit(request):
+        @routes.get("/kdx_wildcard_studio/builder/pool/edit")
+        async def kdx_wildcard_studio_pool_edit(request):
             return await run(api.get_pool_edit, store, dict(request.query))
 
-        @routes.post("/kdx_console/builder/pool/check")
-        async def kdx_console_pool_check(request):
+        @routes.post("/kdx_wildcard_studio/builder/pool/check")
+        async def kdx_wildcard_studio_pool_check(request):
             return await run(api.post_pool_check, store, await body(request))
 
-        @routes.post("/kdx_console/builder/pool/save")
-        async def kdx_console_pool_save(request):
+        @routes.post("/kdx_wildcard_studio/builder/pool/save")
+        async def kdx_wildcard_studio_pool_save(request):
             return await run(api.post_pool_save, store, await body(request))
 
-        @routes.post("/kdx_console/builder/pool/retire")
-        async def kdx_console_pool_retire(request):
+        @routes.post("/kdx_wildcard_studio/builder/pool/retire")
+        async def kdx_wildcard_studio_pool_retire(request):
             return await run(api.post_pool_retire, store, await body(request))
 
         # wildcard packs: zips are read and checked (hundreds of expansions) off the event loop
         zip_limit = packs.MAX_ZIP_BYTES + 1
 
-        @routes.get("/kdx_console/packs")
-        async def kdx_console_packs(request):
+        @routes.get("/kdx_wildcard_studio/packs")
+        async def kdx_wildcard_studio_packs(request):
             return await run(api.get_packs, store)
 
-        @routes.post("/kdx_console/packs/plan")
-        async def kdx_console_packs_plan(request):
+        @routes.post("/kdx_wildcard_studio/packs/plan")
+        async def kdx_wildcard_studio_packs_plan(request):
             return await run(api.post_pack_plan, store, await body(request))
 
-        @routes.post("/kdx_console/packs/export")
-        async def kdx_console_packs_export(request):
+        @routes.post("/kdx_wildcard_studio/packs/export")
+        async def kdx_wildcard_studio_packs_export(request):
             return await run(api.post_pack_export, store, await body(request))
 
-        @routes.post("/kdx_console/packs/inspect")
-        async def kdx_console_packs_inspect(request):
+        @routes.post("/kdx_wildcard_studio/packs/inspect")
+        async def kdx_wildcard_studio_packs_inspect(request):
             return await run(api.post_pack_inspect, store, await body(request, zip_limit))
 
-        @routes.post("/kdx_console/packs/install")
-        async def kdx_console_packs_install(request):
+        @routes.post("/kdx_wildcard_studio/packs/install")
+        async def kdx_wildcard_studio_packs_install(request):
             return await run(api.post_pack_install, store, await body(request, zip_limit), dict(request.query))
 
-        @routes.post("/kdx_console/packs/uninstall")
-        async def kdx_console_packs_uninstall(request):
+        @routes.post("/kdx_wildcard_studio/packs/uninstall")
+        async def kdx_wildcard_studio_packs_uninstall(request):
             return await run(api.post_pack_uninstall, store, await body(request))
     except Exception as e:  # never break node loading because of the UI helpers
         log.warning("[KDX-Wildcard-Studio] web routes not registered: %s", e)

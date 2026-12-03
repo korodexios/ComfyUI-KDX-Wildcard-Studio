@@ -4,7 +4,7 @@
 
 ```
 __init__.py              ComfyUI entry (NODE_CLASS_MAPPINGS, WEB_DIRECTORY)
-kdx_console/
+kdx_wildcard_studio/
   engine.py              cursor, repeat, on_end, modes, preview, fingerprint — pure functions
   store.py               config.json / state.json, atomic writes, run transaction, events
   overrides.py           the overrides grammar
@@ -14,11 +14,11 @@ kdx_console/
   wildcards.py           wildcard folders (config > env > auto), template list, NSFW filter
   profiles.py            KDX-LLM system-prompt profiles (read-only)
   embed.py               image metadata / pin
-  nodes.py               the KDX_Console node (V1 API)
+  nodes.py               the KDX_Wildcard_Studio node (V1 API)
   api.py, routes.py      REST handlers and aiohttp wiring
 web/
-  kdx_console.js         extension entry: sidebar tab + node hooks
-  kdx_console/*.mjs      client (events), panel, node body, theme
+  kdx_wildcard_studio.js         extension entry: sidebar tab + node hooks
+  kdx_wildcard_studio/*.mjs      client (events), panel, node body, theme
 tests/                   pytest
 ```
 

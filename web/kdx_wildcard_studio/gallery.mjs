@@ -2,12 +2,12 @@
 // template. Opens full window from the panel; a click on an image opens the shared KDX lightbox with what made
 // it (template, seed, file, prompt). Loads on open and on ⟳ / filter change; no polling.
 import { api } from "../../../scripts/api.js";
-import { ACCENT, ensureTheme } from "./theme.mjs?v=0.7.17";
-import { call, getSnap, toast } from "./client.mjs?v=0.7.17";
-import { openLightbox } from "./lightbox.mjs?v=0.7.17";
-import { askConfirm, askText } from "./dialog.mjs?v=0.7.17";
+import { ACCENT, ensureTheme } from "./theme.mjs?v=0.7.18";
+import { call, getSnap, toast } from "./client.mjs?v=0.7.18";
+import { openLightbox } from "./lightbox.mjs?v=0.7.18";
+import { askConfirm, askText } from "./dialog.mjs?v=0.7.18";
 
-const VIEW_KEY = "kdx_console.gallery";
+const VIEW_KEY = "kdx_wildcard_studio.gallery";
 const RANGES = [["1h", "last hour", 3600], ["6h", "last 6 hours", 6 * 3600], ["today", "today", 0],
   ["24h", "last 24 hours", 86400], ["7d", "last 7 days", 7 * 86400], ["all", "everything", -1], ["custom", "since …", 0]];
 let win = null;
@@ -57,10 +57,10 @@ async function saveOwnPrompt(it) {
     okLabel: "Save" });
   if (name == null) return;
   const clean = name.trim().toLowerCase().replace(/\.txt$/, "");
-  let r = await call("POST", "/kdx_console/builder/save", { name: clean, text });
+  let r = await call("POST", "/kdx_wildcard_studio/builder/save", { name: clean, text });
   if (!r.ok && r.exists) {
     if (!(await askConfirm({ title: `Replace templates/${clean}.txt?`, text: `A template with this name exists. The old version is kept as templates/${clean}.txt.bak.`, okLabel: "Replace", danger: true }))) return;
-    r = await call("POST", "/kdx_console/builder/save", { name: clean, text, overwrite: true });
+    r = await call("POST", "/kdx_wildcard_studio/builder/save", { name: clean, text, overwrite: true });
   }
   if (!r.ok) { toast(r.error); return; }
   toast(`Saved templates/${r.name}.txt${r.backup ? " (old file kept as .bak)" : ""}. Add it to a category in the panel.`, "success");
@@ -162,7 +162,7 @@ export async function openGallery(opts = {}) {
     const q = new URLSearchParams({ since: String(Math.floor(sinceOf(v))), limit: "2000" });
     const cat = (getSnap()?.config?.categories || []).find((c) => c.name === v.category);
     if (cat) q.set("category", cat.key);
-    const d = await call("GET", `/kdx_console/gallery?${q}`);
+    const d = await call("GET", `/kdx_wildcard_studio/gallery?${q}`);
     v.loading = false;
     if (!d.ok) { v.error = d.error || "could not load"; v.items = []; } else { v.items = d.items; v.more = d.more; v.showNsfw = !!d.show_nsfw; }
     if (v.category && !cat) v.items = v.items.filter((it) => (it.category_name || it.category) === v.category);
@@ -192,7 +192,7 @@ export async function openGallery(opts = {}) {
       onKey: () => keepIsOpen(), // the Keep parts window on top owns the keys
       onAction: async (id, it) => {
         if (id === "keep") {
-          const { openKeep, keepOpen } = await import("./keep.mjs?v=0.7.17");
+          const { openKeep, keepOpen } = await import("./keep.mjs?v=0.7.18");
           keepIsOpen = keepOpen;
           openKeep({ ...keepInput(it), seed: it.seed, expected: it.prompt || "", llm: !!it.llm_enabled, category: it.category,
             name: it.template === "user_prompt" ? "own_prompt" : it.template, image: viewUrl(it), from: "gallery" });
@@ -200,7 +200,7 @@ export async function openGallery(opts = {}) {
         }
         if (id === "saveas") { saveOwnPrompt(it); return; }
         if (id !== "pin") return;
-        const d = await call("POST", "/kdx_console/select", { category: it.category, template: it.template, mode: "pin", pin_seed: it.seed });
+        const d = await call("POST", "/kdx_wildcard_studio/select", { category: it.category, template: it.template, mode: "pin", pin_seed: it.seed });
         if (!d.ok) toast(d.error); else toast(`Pinned ${it.template} · seed ${it.seed}`, "success");
       },
       onClose: () => { lb = null; },

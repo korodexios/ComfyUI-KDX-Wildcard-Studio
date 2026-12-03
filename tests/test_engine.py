@@ -3,8 +3,8 @@
 import pytest
 from _helpers import SeqSeeds, cfg
 
-from kdx_console import engine
-from kdx_console.engine import ConsoleError, Pin
+from kdx_wildcard_studio import engine
+from kdx_wildcard_studio.engine import StudioError, Pin
 
 
 def norm(raw):
@@ -47,7 +47,7 @@ def test_stop_blocks_with_message_and_skip_resumes():
     c = norm(cfg(("a", [("x", 1)], "stop"), ("b", [("z", 1)])))
     seq, state = run_n(c, 1)
     assert names(seq) == ["a.x"]
-    with pytest.raises(engine.ConsoleFinished, match="on_end = stop"):
+    with pytest.raises(engine.StudioFinished, match="on_end = stop"):
         engine.plan(c, state)
     state = engine.skip(c, state)
     assert engine.plan(c, state).template == "z"
@@ -112,9 +112,9 @@ def test_disabled_last_template_in_loop_category_wraps_inside():
 
 def test_nothing_enabled_is_clear_error():
     c = norm(cfg(("a", [("x", 1, False)])))
-    with pytest.raises(ConsoleError, match="no template is enabled"):
+    with pytest.raises(StudioError, match="no template is enabled"):
         engine.plan(c, engine.default_state())
-    with pytest.raises(ConsoleError):
+    with pytest.raises(StudioError):
         engine.plan(norm({}), engine.default_state())
 
 
@@ -188,7 +188,7 @@ def test_manual_mode_fixed_template_new_seed_cursor_untouched():
 
 def test_manual_without_select_errors():
     c = norm(cfg(("a", [("x", 1)]), mode="manual"))
-    with pytest.raises(ConsoleError, match="select"):
+    with pytest.raises(StudioError, match="select"):
         engine.plan(c, engine.default_state())
 
 
@@ -203,7 +203,7 @@ def test_pin_mode_reproduces_and_does_not_move():
 
 def test_pin_mode_without_seed_errors():
     c = norm(cfg(("a", [("x", 1)]), mode="pin", select="a.x"))
-    with pytest.raises(ConsoleError, match="seed"):
+    with pytest.raises(StudioError, match="seed"):
         engine.plan(c, engine.default_state())
 
 
@@ -217,7 +217,7 @@ def test_pin_object_overrides_everything_even_missing_template():
 
 @pytest.mark.parametrize("bad", ["{", "[]", '{"template":"x"}', '{"seed":1}'])
 def test_pin_parse_errors(bad):
-    with pytest.raises(ConsoleError):
+    with pytest.raises(StudioError):
         Pin.parse(bad)
 
 
@@ -233,7 +233,7 @@ def test_select_cursor_and_skip():
     assert engine.plan(c, state).template == "y"
     state = engine.skip(c, state)
     assert engine.plan(c, state).template == "z"
-    with pytest.raises(ConsoleError):
+    with pytest.raises(StudioError):
         engine.select_cursor(c, state, "b", "nope")
 
 

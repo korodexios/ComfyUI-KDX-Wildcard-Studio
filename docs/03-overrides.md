@@ -1,7 +1,7 @@
 # Overrides
 
 `overrides` is an optional STRING input. It changes **this run only** and never writes to the config, so a
-workflow (or another part of it) can steer the console without touching the panel.
+workflow (or another part of it) can steer the Studio without touching the panel.
 
 Because it is a plain STRING, it works through Set/Get nodes (for example KJNodes SetNode/GetNode): those are
 replaced by a direct link when the prompt is queued.

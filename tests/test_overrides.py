@@ -3,8 +3,8 @@
 import pytest
 from _helpers import cfg
 
-from kdx_console import engine, overrides
-from kdx_console.engine import ConsoleError
+from kdx_wildcard_studio import engine, overrides
+from kdx_wildcard_studio.engine import StudioError
 
 
 def norm(raw):
@@ -34,7 +34,7 @@ def test_empty_is_noop_and_same_object():
 
 @pytest.mark.parametrize("bad", ["art", "art=maybe", "mode=random", "seed=x", "seed=-1", "select=art"])
 def test_parse_errors(bad):
-    with pytest.raises(ConsoleError):
+    with pytest.raises(StudioError):
         overrides.parse(bad)
 
 
@@ -65,9 +65,9 @@ def test_enabling_template_enables_its_category():
 
 def test_unknown_names_list_known_ones():
     c = norm(C)
-    with pytest.raises(ConsoleError, match="Known: portrait, art"):
+    with pytest.raises(StudioError, match="Known: portrait, art"):
         overrides.apply(c, overrides.parse("nope=off"))
-    with pytest.raises(ConsoleError, match="cubism, illustration"):
+    with pytest.raises(StudioError, match="cubism, illustration"):
         overrides.apply(c, overrides.parse("art.nope=on"))
 
 

@@ -3,11 +3,11 @@
 // Export (pick templates -> check -> download). The server checks and writes everything (packs.py); a pack is
 // text only and goes into its own namespace packs/<pack>/, so nothing of the user's library is overwritten.
 import { api } from "../../../scripts/api.js";
-import { ensureTheme } from "./theme.mjs?v=0.7.17";
-import { call, getSnap, refresh, toast } from "./client.mjs?v=0.7.17";
-import { askConfirm } from "./dialog.mjs?v=0.7.17";
+import { ensureTheme } from "./theme.mjs?v=0.7.18";
+import { call, getSnap, refresh, toast } from "./client.mjs?v=0.7.18";
+import { askConfirm } from "./dialog.mjs?v=0.7.18";
 
-const META_KEY = "kdx_console.packs.meta";
+const META_KEY = "kdx_wildcard_studio.packs.meta";
 let win = null;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -183,7 +183,7 @@ export async function openPacks(opts = {}) {
     v.loading = true;
     v.error = "";
     if (v.tab === "installed") paintBody();
-    const d = await call("GET", "/kdx_console/packs");
+    const d = await call("GET", "/kdx_wildcard_studio/packs");
     v.loading = false;
     if (!d.ok) v.error = d.error || "could not load";
     else Object.assign(v, { list: d.packs, hidden: d.hidden, showNsfw: !!d.show_nsfw, licenses: d.licenses, defaultLicense: d.default_license, templates: d.templates, limits: d.limits || {} });
@@ -197,7 +197,7 @@ export async function openPacks(opts = {}) {
     v.imp = { ...v.imp, file, report: null };
     v.busy = true;
     paintBody();
-    const d = await upload("/kdx_console/packs/inspect", file);
+    const d = await upload("/kdx_wildcard_studio/packs/inspect", file);
     v.busy = false;
     v.imp.report = d.ok ? d : { fatal: d.error || "could not read the file" };
     if (d.ok && v.imp.category === "__new__" && !v.imp.newName) v.imp.newName = d.pack?.title || d.pack?.name || "";
@@ -221,7 +221,7 @@ export async function openPacks(opts = {}) {
     }
     v.busy = true;
     paintBody();
-    const d = await upload(`/kdx_console/packs/install?${q}`, v.imp.file);
+    const d = await upload(`/kdx_wildcard_studio/packs/install?${q}`, v.imp.file);
     v.busy = false;
     if (d.status === 409 && d.exists) {
       paintBody();
@@ -245,7 +245,7 @@ export async function openPacks(opts = {}) {
       text: `Deletes the folder packs/${p.name}/ (${plural(p.pools || 0, "pool")}) and ${plural(p.templates.length, "template")}: ${p.templates.join(", ")}.\n`
         + "They are taken out of your categories. A template you edited after installing is kept. This cannot be undone." });
     if (!ok) return;
-    const d = await call("POST", "/kdx_console/packs/uninstall", { name });
+    const d = await call("POST", "/kdx_wildcard_studio/packs/uninstall", { name });
     if (!d.ok) { toast(d.error); return; }
     toast(`Removed ${name}${d.kept.length ? `; kept your edited ${d.kept.join(", ")}` : ""}.`, "success");
     refresh();
@@ -257,7 +257,7 @@ export async function openPacks(opts = {}) {
   async function plan() {
     v.busy = true;
     paintBody();
-    const d = await call("POST", "/kdx_console/packs/plan", exportBody());
+    const d = await call("POST", "/kdx_wildcard_studio/packs/plan", exportBody());
     v.busy = false;
     v.exp.plan = d.ok ? d : { fatal: d.error };
     paintBody();
@@ -269,7 +269,7 @@ export async function openPacks(opts = {}) {
     paintBody();
     let res;
     try {
-      res = await api.fetchApi("/kdx_console/packs/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(exportBody()) });
+      res = await api.fetchApi("/kdx_wildcard_studio/packs/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(exportBody()) });
     } catch (e) { res = null; toast(String(e)); }
     v.busy = false;
     if (res && (res.headers.get("Content-Type") || "").includes("application/zip")) {

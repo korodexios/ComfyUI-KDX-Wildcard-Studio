@@ -6,14 +6,14 @@ import re
 import _helpers  # noqa: F401
 import pytest
 
-from kdx_console import api, engine, wildcards
-from kdx_console.store import Store
-from kdx_console.wildcard_engine import Library
+from kdx_wildcard_studio import api, engine, wildcards
+from kdx_wildcard_studio.store import Store
+from kdx_wildcard_studio.wildcard_engine import Library
 
 
 @pytest.fixture
 def fresh(tmp_path, monkeypatch):
-    store = Store(root=str(tmp_path / "kdx_console"))
+    store = Store(root=str(tmp_path / "kdx_wildcard_studio"))
     monkeypatch.setattr(wildcards, "_dirs_provider", lambda: store.load_config().get("wildcard_dirs") or [])
     monkeypatch.setattr(wildcards, "_user_root_provider", lambda: store.root)
     monkeypatch.setattr(wildcards, "automatic_dirs", _only_user(wildcards.automatic_dirs, store))
